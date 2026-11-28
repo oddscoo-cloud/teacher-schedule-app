@@ -98,6 +98,9 @@ const LoginForm = ({ onLogin }) => {
             ? t("registerDescription")
             : t("loginDescription")}
         </p>
+        {!isRegistering && (
+          <p className="login-roles-description">{t("loginRolesDescription")}</p>
+        )}
         <form onSubmit={handleSubmit} className="login-form">
           {isRegistering && (
             <>
