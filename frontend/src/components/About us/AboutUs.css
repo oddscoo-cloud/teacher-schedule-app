@@ -64,7 +64,7 @@
 }
 
 .welcome-primary span {
-  color: var(--color-gold);
+  color: inherit;
   font-size: 18px;
 }
 

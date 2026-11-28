@@ -204,7 +204,7 @@ function DashboardPage() {
                     <td data-label={t("lessonBalance")}>{student.lessonBalance}</td>
                     <td data-label={t("moneyBalance")}>{student.moneyBalance.toFixed ? student.moneyBalance.toFixed(2) : student.moneyBalance} ₴</td>
                     <td data-label={t("status")}><span className={`dashboard-finance finance-${student.warningLevel}`}>{student.warningLevel === "high_debt" ? t("debt") : student.warningLevel === "low_balance" ? t("lowBalance") : t("allGood")}</span></td>
-                    <td data-label={t("actions")}><button type="button" onClick={() => navigate(`${studentCardPath}/${student.studentId}`)}>{t("showPayments")}</button></td>
+                    <td data-label={t("actions")}><button type="button" onClick={() => navigate(`${studentCardPath}/${student.studentId}#payments`)}>{t("showPayments")}</button></td>
                   </tr>
                 ))}
               </tbody>

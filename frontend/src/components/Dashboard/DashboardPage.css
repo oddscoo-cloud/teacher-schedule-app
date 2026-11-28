@@ -65,3 +65,9 @@
   .dashboard-table-wrap td button { min-height: 44px; }
   .dashboard-finance, .dashboard-status { justify-self: start; }
 }
+
+.dashboard-table-wrap td button:enabled:hover,
+.dashboard-error button:hover {
+  border-color: var(--color-khaki);
+  background: var(--color-hover-surface);
+}

@@ -106,8 +106,23 @@ a {
   color: var(--color-rust);
 }
 
-button {
-  color: inherit;
+/* Keep unclassified controls legible in both themes. Component variants take precedence. */
+:where(button) {
+  appearance: none;
+  border: 1px solid var(--color-input-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+:where(button:hover:enabled) {
+  border-color: var(--color-khaki);
+  background: var(--color-hover-surface);
+}
+
+:where(button:disabled) {
+  cursor: not-allowed;
+  opacity: .72;
 }
 
 button:focus-visible,
@@ -124,7 +139,7 @@ textarea:focus-visible {
 }
 
 :root {
-  --gold-finish: linear-gradient(115deg, #f1d396, #d0a55f 60%, #e3c38a);
+  --gold-finish: linear-gradient(115deg, #f1d396, #d0a55f 60%, #e3c38a) var(--color-action-bg);
 }
 input, select, textarea { color: var(--color-ink); background-color: var(--color-input-bg); }
 input, select, textarea, fieldset { min-width: 0; max-width: 100%; }

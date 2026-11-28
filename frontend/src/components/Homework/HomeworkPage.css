@@ -254,3 +254,22 @@
 .homework-card, .homework-submission, .homework-panel { min-width: 0; overflow-wrap: anywhere; }
 .homework-attachment { max-width: 100%; }
 .homework-grade-form input { color: var(--color-ink); }
+
+.homework-page input::file-selector-button {
+  margin-inline-end: 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--color-input-border);
+  border-radius: 7px;
+  background: var(--color-subtle-surface);
+  color: var(--color-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.homework-page input::file-selector-button:hover {
+  background: var(--color-hover-surface);
+}
+
+.homework-page button[type="submit"]:enabled:hover {
+  background: var(--color-action-bg);
+}
