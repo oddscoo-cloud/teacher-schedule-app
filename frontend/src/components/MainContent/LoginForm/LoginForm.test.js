@@ -22,8 +22,12 @@ describe("teacher registration", () => {
     fireEvent.change(screen.getByLabelText("Пароль"), { target: { value: "secure-password" } });
     fireEvent.click(screen.getByRole("button", { name: "Зарегистрироваться" }));
 
-    await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(1));
-    const [url, options] = global.fetch.mock.calls[0];
+    await waitFor(() => expect(global.fetch).toHaveBeenCalledWith(
+      expect.stringContaining("/auth/register/teacher"),
+      expect.any(Object),
+    ));
+    const registrationCall = global.fetch.mock.calls.find(([url]) => url.includes("/auth/register/teacher"));
+    const [url, options] = registrationCall;
     expect(url).toContain("/auth/register/teacher");
     expect(JSON.parse(options.body)).toEqual({
       email: "anna@example.test",

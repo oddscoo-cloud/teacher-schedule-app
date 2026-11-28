@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import "./LoginFormStyle.css";
 import { useNavigate } from "react-router-dom";
 import API_BASE_URL from "../../../api";
@@ -12,9 +12,27 @@ const LoginForm = ({ onLogin }) => {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [isRegistering, setIsRegistering] = useState(false);
+  const [registrationRole, setRegistrationRole] = useState("teacher");
+  const [standaloneTeachers, setStandaloneTeachers] = useState([]);
+  const [selectedTeacherId, setSelectedTeacherId] = useState("");
+  const [bootstrapStatus, setBootstrapStatus] = useState(null);
+  const [schoolName, setSchoolName] = useState("");
+  const [bootstrapSecret, setBootstrapSecret] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
   const { t, language, setLanguage } = useI18n();
+
+  useEffect(() => {
+    fetch(`${API_BASE_URL}/auth/registration-options`)
+      .then((response) => response.ok ? response.json() : Promise.reject())
+      .then((data) => setStandaloneTeachers(data.teachers || []))
+      .catch(() => setStandaloneTeachers([]));
+
+    fetch(`${API_BASE_URL}/bootstrap/status`)
+      .then((response) => response.ok ? response.json() : Promise.reject())
+      .then((data) => setBootstrapStatus(data))
+      .catch(() => setBootstrapStatus(null));
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -22,15 +40,42 @@ const LoginForm = ({ onLogin }) => {
     setError("");
     setSuccess("");
     try {
+      if (isRegistering && registrationRole === "schooladmin") {
+        const bootstrapResponse = await fetch(`${API_BASE_URL}/bootstrap/create-school-admin`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            adminEmail: email,
+            adminPassword: password,
+            schoolName,
+            bootstrapSecret,
+          }),
+        });
+        const bootstrapData = await bootstrapResponse.json().catch(() => null);
+        if (!bootstrapResponse.ok) {
+          setError(bootstrapData?.message || t("registerError"));
+          return;
+        }
+        setIsRegistering(false);
+        setPassword("");
+        setBootstrapSecret("");
+        setSuccess(t("schoolAdminCreated"));
+        setBootstrapStatus({ bootstrapped: true });
+        return;
+      }
+
+      const registrationEndpoint = registrationRole === "student" ? "register/student" : "register/teacher";
       const res = await fetch(
-        `${API_BASE_URL}/auth/${isRegistering ? "register/teacher" : "login"}`,
+        `${API_BASE_URL}/auth/${isRegistering ? registrationEndpoint : "login"}`,
         {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(isRegistering
-          ? { email, password, firstName, lastName, userType: "standalone-teacher" }
+          ? registrationRole === "student"
+            ? { email, password, firstName, lastName, standaloneTeacherId: selectedTeacherId ? Number(selectedTeacherId) : null, userType: "student" }
+            : { email, password, firstName, lastName, userType: "standalone-teacher" }
           : { email, password }),
         }
       );
@@ -49,7 +94,7 @@ const LoginForm = ({ onLogin }) => {
       if (isRegistering) {
         setIsRegistering(false);
         setPassword("");
-        setSuccess(t("registerSuccess"));
+        setSuccess(registrationRole === "student" ? t("studentRegisterPending") : t("registerSuccess"));
         return;
       }
 
@@ -103,6 +148,45 @@ const LoginForm = ({ onLogin }) => {
         )}
         <form onSubmit={handleSubmit} className="login-form">
           {isRegistering && (
+            <fieldset className="registration-roles">
+              <legend>{t("accountRole")}</legend>
+              <div className="registration-role-options">
+                <button type="button" className={registrationRole === "teacher" ? "active" : ""} onClick={() => setRegistrationRole("teacher")}>
+                  {t("roleTeacher")}
+                </button>
+                <button type="button" className={registrationRole === "student" ? "active" : ""} onClick={() => setRegistrationRole("student")}>
+                  {t("roleStudent")}
+                </button>
+                {bootstrapStatus?.bootstrapped === false && (
+                  <button type="button" className={registrationRole === "schooladmin" ? "active" : ""} onClick={() => setRegistrationRole("schooladmin")}>
+                    {t("roleSchoolAdmin")}
+                  </button>
+                )}
+              </div>
+            </fieldset>
+          )}
+          {isRegistering && registrationRole === "schooladmin" && (
+            <>
+              <label htmlFor="school-name">{t("schoolName")}</label>
+              <input
+                id="school-name"
+                required
+                maxLength={255}
+                value={schoolName}
+                onChange={(event) => setSchoolName(event.target.value)}
+              />
+              <label htmlFor="bootstrap-secret">{t("bootstrapSecret")}</label>
+              <input
+                id="bootstrap-secret"
+                type="password"
+                required
+                maxLength={255}
+                value={bootstrapSecret}
+                onChange={(event) => setBootstrapSecret(event.target.value)}
+              />
+            </>
+          )}
+          {isRegistering && registrationRole !== "schooladmin" && (
             <>
               <label htmlFor="register-first-name">{t("firstName")}</label>
               <input
@@ -123,6 +207,22 @@ const LoginForm = ({ onLogin }) => {
                 onChange={(event) => setLastName(event.target.value)}
               />
             </>
+          )}
+          {isRegistering && registrationRole === "student" && (
+            <label htmlFor="register-teacher">
+              {t("chooseTeacher")}
+              <select
+                id="register-teacher"
+                required
+                value={selectedTeacherId}
+                onChange={(event) => setSelectedTeacherId(event.target.value)}
+              >
+                <option value="">{t("chooseTeacher")}</option>
+                {standaloneTeachers.map((teacher) => (
+                  <option key={teacher.id} value={teacher.id}>{teacher.name}</option>
+                ))}
+              </select>
+            </label>
           )}
           <label htmlFor="login-email">Email</label>
           <input

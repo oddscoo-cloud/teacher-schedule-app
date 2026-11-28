@@ -146,6 +146,23 @@ public class AuthController : ControllerBase
         });
     }
 
+    [HttpGet("registration-options")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetRegistrationOptions([FromServices] backend.Data.AppDbContext db)
+    {
+        var teachers = await db.TeacherEntities
+            .AsNoTracking()
+            .Where(teacher => teacher.SchoolId == null)
+            .Select(teacher => new
+            {
+                id = teacher.Id,
+                name = teacher.FirstName + " " + teacher.LastName
+            })
+            .ToListAsync();
+
+        return Ok(new { teachers });
+    }
+
     [Authorize]
     [HttpPost("switch-workspace/{membershipId:int}")]
     public async Task<ActionResult<LoginResponseDto>> SwitchWorkspace(int membershipId)
