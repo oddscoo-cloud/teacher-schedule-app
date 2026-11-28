@@ -1,0 +1,35 @@
+name: Verify MVP on SQL Server
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Start the application from the repository Dockerfiles
+        run: |
+          umask 077
+          {
+            echo "MSSQL_SA_PASSWORD=Aa1_$(openssl rand -hex 24)"
+            echo "JWT_SIGNING_KEY=$(openssl rand -hex 48)"
+            echo "BOOTSTRAP_SECRET=$(openssl rand -hex 24)"
+          } > .env
+          docker compose up --build -d --wait
+          curl --retry 50 --retry-delay 2 --retry-all-errors -fsS http://localhost:5101/api/bootstrap/status
+          curl --retry 50 --retry-delay 2 --retry-all-errors -fsS http://localhost:3000/ -o /dev/null
+      - name: Verify migrations and API scenarios
+        run: |
+          bash verification/migrations.sh
+          MVP_FIXTURE_FILE="$RUNNER_TEMP/mvp.json" node --env-file=.env verification/scenarios.mjs
+      - name: Recreate services and verify saved data
+        run: |
+          docker compose up -d --force-recreate --wait
+          curl --retry 50 --retry-delay 2 --retry-all-errors -fsS http://localhost:5101/api/bootstrap/status
+          MVP_FIXTURE_FILE="$RUNNER_TEMP/mvp.json" node --env-file=.env verification/persistence.mjs
