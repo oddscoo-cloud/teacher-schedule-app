@@ -139,7 +139,7 @@ textarea:focus-visible {
 }
 
 :root {
-  --gold-finish: linear-gradient(115deg, #f1d396, #d0a55f 60%, #e3c38a);
+  --gold-finish: linear-gradient(115deg, #f1d396, #d0a55f 60%, #e3c38a) var(--color-action-bg);
 }
 input, select, textarea { color: var(--color-ink); background-color: var(--color-input-bg); }
 input, select, textarea, fieldset { min-width: 0; max-width: 100%; }
