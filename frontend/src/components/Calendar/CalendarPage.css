@@ -57,6 +57,7 @@
 .calendar-dialog select,
 .calendar-dialog textarea,
 .calendar-dialog footer button,
+.lesson-details > button:not(.dialog-close),
 .lesson-actions button {
   min-height: 40px;
   padding: 8px 12px;
@@ -420,6 +421,7 @@
 
 .calendar-navigation button:hover,
 .calendar-view-switch button:hover,
+.lesson-details > button:not(.dialog-close):hover,
 .lesson-actions button:hover,
 .calendar-dialog footer button:not(.calendar-primary):hover {
   background: var(--color-hover-surface);
