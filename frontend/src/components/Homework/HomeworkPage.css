@@ -1,7 +1,7 @@
 .homework-page {
   width: min(1120px, calc(100% - 32px));
   margin: 36px auto 64px;
-  color: #172033;
+  color: var(--color-ink);
 }
 
 .homework-page-heading {
@@ -14,12 +14,12 @@
 }
 
 .homework-page-heading p {
-  color: #667085;
+  color: var(--color-muted);
 }
 
 .homework-eyebrow {
   margin: 0;
-  color: #5967c4 !important;
+  color: var(--color-rust);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -30,9 +30,9 @@
 .homework-card {
   margin-bottom: 18px;
   padding: 22px;
-  border: 1px solid #e4e8f0;
+  border: 1px solid var(--color-line);
   border-radius: 16px;
-  background: #fff;
+  background: var(--color-surface);
   box-shadow: 0 8px 26px rgb(23 32 51 / 5%);
 }
 
@@ -55,7 +55,7 @@
 .homework-grade-form label {
   display: grid;
   gap: 6px;
-  color: #475467;
+  color: var(--color-muted);
   font-size: 13px;
   font-weight: 600;
 }
@@ -70,9 +70,9 @@
   width: 100%;
   min-width: 0;
   padding: 10px 12px;
-  border: 1px solid #d0d5dd;
+  border: 1px solid var(--color-input-border);
   border-radius: 9px;
-  color: #172033;
+  color: var(--color-ink);
   font: inherit;
 }
 
@@ -88,8 +88,8 @@
   padding: 10px 16px;
   border: 0;
   border-radius: 9px;
-  background: #5967c4;
-  color: #fff;
+  background: var(--gold-finish);
+  color: var(--color-action-text);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -128,7 +128,7 @@
 .homework-submission-heading span,
 .homework-due {
   margin: 0;
-  color: #667085;
+  color: var(--color-muted);
   font-size: 13px;
 }
 
@@ -136,15 +136,15 @@
   flex: 0 0 auto;
   padding: 6px 10px;
   border-radius: 999px;
-  background: #fff3d6;
-  color: #8a5a00;
+  background: var(--color-warning-surface);
+  color: var(--color-rust);
   font-size: 12px;
   font-weight: 700;
 }
 
 .homework-status.graded {
-  background: #e4f5ea;
-  color: #247044;
+  background: var(--color-positive-surface);
+  color: var(--color-positive-text);
 }
 
 .homework-instructions {
@@ -162,11 +162,11 @@
   margin-top: 16px;
   padding: 16px;
   border-radius: 12px;
-  background: #f7f8fc;
+  background: var(--color-subtle-surface);
 }
 
 .homework-submission-heading strong {
-  color: #313e77;
+  color: var(--color-ink);
 }
 
 .homework-submission > p {
@@ -176,7 +176,7 @@
 
 .homework-submission > a {
   overflow-wrap: anywhere;
-  color: #4858b8;
+  color: var(--color-rust);
 }
 
 .homework-attachment {
@@ -184,7 +184,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: #4858b8;
+  color: var(--color-rust);
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -206,23 +206,23 @@
 .homework-submission-form {
   margin-top: 16px;
   padding-top: 16px;
-  border-top: 1px solid #e4e8f0;
+  border-top: 1px solid var(--color-line);
 }
 
 .homework-alert {
   margin-bottom: 16px;
   padding: 12px 14px;
-  border: 1px solid #f1b6b6;
+  border: 1px solid var(--color-danger-border);
   border-radius: 9px;
-  background: #fff1f1;
-  color: #8c2828;
+  background: var(--color-danger-surface);
+  color: var(--color-danger);
 }
 
 .homework-empty {
   padding: 28px;
-  border: 1px dashed #cfd5e1;
+  border: 1px dashed var(--color-input-border);
   border-radius: 14px;
-  color: #667085;
+  color: var(--color-muted);
   text-align: center;
 }
 
@@ -250,3 +250,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.homework-card, .homework-submission, .homework-panel { min-width: 0; overflow-wrap: anywhere; }
+.homework-attachment { max-width: 100%; }
+.homework-grade-form input { color: var(--color-ink); }

@@ -7,24 +7,38 @@ import { useI18n } from "../../i18n";
 const THEME_STORAGE_KEY = "teacher-schedule-theme";
 
 function ThemeToggle() {
+  const { t } = useI18n();
   const [theme, setTheme] = useState(() =>
-    window.localStorage.getItem(THEME_STORAGE_KEY) === "dark" ? "dark" : "light"
+    document.documentElement.dataset.theme || "light"
   );
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#101115" : "#faf9f6");
   }, [theme]);
+
+  useEffect(() => {
+    const preference = window.matchMedia?.("(prefers-color-scheme: dark)");
+    const followSystemTheme = (event) => {
+      if (!window.localStorage.getItem(THEME_STORAGE_KEY)) {
+        setTheme(event.matches ? "dark" : "light");
+      }
+    };
+    preference?.addEventListener("change", followSystemTheme);
+    return () => preference?.removeEventListener("change", followSystemTheme);
+  }, []);
 
   const nextTheme = theme === "dark" ? "light" : "dark";
   return (
     <button
       className="app-theme-toggle"
       type="button"
-      aria-label={`Включить ${nextTheme === "dark" ? "тёмную" : "светлую"} тему`}
-      aria-pressed={theme === "dark"}
-      title={`Включить ${nextTheme === "dark" ? "тёмную" : "светлую"} тему`}
-      onClick={() => setTheme(nextTheme)}
+      aria-label={t(nextTheme === "dark" ? "darkTheme" : "lightTheme")}
+      title={t(nextTheme === "dark" ? "darkTheme" : "lightTheme")}
+      onClick={() => {
+        window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+        setTheme(nextTheme);
+      }}
     >
       <span aria-hidden="true">{theme === "dark" ? "☼" : "☾"}</span>
     </button>
@@ -45,6 +59,8 @@ function Header() {
   const workspaces = JSON.parse(localStorage.getItem("workspaces") || "[]");
   const activeWorkspaceId = localStorage.getItem("activeWorkspaceId");
   const canSwitchWorkspace = workspaces.length > 1;
+
+  useEffect(() => { setMenuOpen(false); }, [location.pathname]);
 
   const signOut = () => {
     localStorage.removeItem("token");
@@ -72,9 +88,9 @@ function Header() {
 
   return (
     <header className="app-header">
-      <div className="app-header-inner">
+      <div className={`app-header-inner${menuOpen ? " menu-open" : ""}`}>
         <Link className="app-brand" to={isLoggedIn ? homePath : "/"} aria-label={t("home")}>
-          <span className="app-brand-mark" aria-hidden="true">{t("brandMark")}</span>
+          <span className="app-brand-mark" aria-hidden="true" />
           <span>{t("brand")}<span className="app-brand-period">.</span></span>
         </Link>
 

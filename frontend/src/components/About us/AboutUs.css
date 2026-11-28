@@ -50,7 +50,7 @@
   padding: 0 19px;
   border: 1px solid var(--color-action-bg);
   border-radius: 8px;
-  background: var(--color-action-bg);
+  background: var(--gold-finish);
   color: var(--color-action-text);
   font-size: 14px;
   font-weight: 650;
@@ -60,7 +60,7 @@
 
 .welcome-primary:hover {
   border-color: var(--color-rust);
-  background: var(--color-rust);
+  background: var(--color-action-bg);
 }
 
 .welcome-primary span {
@@ -217,3 +217,41 @@
     border-top: 1px solid var(--color-line);
   }
 }
+
+.welcome-copy h1 em {
+  font-style: normal;
+  color: var(--color-rust);
+}
+.welcome-primary span { color: inherit; }
+.welcome-summary {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(22px, 4vw, 38px);
+  color: #fbf7ee;
+  border: 1px solid #595044;
+  border-radius: 22px;
+  background: radial-gradient(ellipse at top right, #403423, transparent 63%), #1b1b20;
+  box-shadow: 0 16px 36px rgb(12 12 16 / 14%);
+}
+.welcome-summary::before, .welcome-summary::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -120px;
+  right: -130px;
+  width: 230px;
+  height: 290px;
+  transform: rotate(-34deg);
+  border: 2px solid #b08a4f;
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px #473821, 0 0 0 6px #8a6a3a, inset 2px 0 5px #b48b55;
+}
+.welcome-summary::after { top: -118px; right: -154px; transform: rotate(-15deg); }
+.welcome-summary-top { color: #f3d6a2; border-color: #49453d; }
+.welcome-summary-line { grid-template-columns: 9px 1fr; border-color: #49453d; }
+.welcome-summary-line strong { color: #fcf9f2; font-size: 16px; }
+.welcome-summary-line div span { color: #c9c4ba; font-size: 14px; }
+.welcome-summary-footer { color: #e3c58e; }
+.welcome-feature h2 { font-size: 19px; }
+.welcome-feature p { font-size: 15px; }

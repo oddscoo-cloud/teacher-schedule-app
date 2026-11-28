@@ -112,7 +112,7 @@ function DashboardPage() {
           <h1>{t("dashboard")}</h1>
         </div>
         <span className="dashboard-updated">
-          {lastUpdated ? t("updated", {time:lastUpdated.toLocaleTimeString(locale).slice(0,5)}) : ""}
+          {lastUpdated ? t("updated", {time:lastUpdated.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })}) : ""}
         </span>
       </header>
 
@@ -144,11 +144,11 @@ function DashboardPage() {
               <tbody>
                 {data.todaysLessons.map((lesson) => (
                   <tr key={lesson.id} onDoubleClick={() => navigate(`/teacher/lessons/${lesson.id}`)}>
-                    <td>{formatTime(lesson.startTime)}</td>
-                    <td>{lesson.studentName}</td>
-                    <td>{lesson.courseTitle || "—"}</td>
-                    <td><span className={`dashboard-status status-${lesson.status?.toLowerCase()}`}>{(({Scheduled:t("scheduled"),Completed:t("completed"),Cancelled:t("cancelled"),Rescheduled:t("postponed")})[lesson.status]||lesson.status)}</span></td>
-                    <td>
+                    <td data-label={t("time")}>{formatTime(lesson.startTime)}</td>
+                    <td data-label={t("student")}>{lesson.studentName}</td>
+                    <td data-label={t("course")}>{lesson.courseTitle || "—"}</td>
+                    <td data-label={t("status")}><span className={`dashboard-status status-${lesson.status?.toLowerCase()}`}>{(({Scheduled:t("scheduled"),Completed:t("completed"),Cancelled:t("cancelled"),Rescheduled:t("postponed")})[lesson.status]||lesson.status)}</span></td>
+                    <td data-label={t("actions")}>
                       <div className="dashboard-actions">
                         <button type="button" disabled={busyId === lesson.id} onClick={() => changeStatus(lesson.id, "Completed")}>{t("complete")} ✓</button>
                         <button type="button" disabled={busyId === lesson.id} onClick={() => changeStatus(lesson.id, "Cancelled")}>{t("cancel")} ✗</button>
@@ -176,11 +176,11 @@ function DashboardPage() {
               <tbody>
                 {data.submissionsToReview.map((submission) => (
                   <tr key={submission.id}>
-                    <td>{submission.studentName}</td>
-                    <td>{submission.homeworkTitle}</td>
-                    <td>{formatSubmitted(submission.submittedAt)} {submission.isLate && <span className="dashboard-late" title={t("late")}>!</span>}</td>
-                    <td>{t("submittedStatus")}</td>
-                    <td><button type="button" onClick={() => navigate("/homework")}>{t("review")}</button></td>
+                    <td data-label={t("student")}>{submission.studentName}</td>
+                    <td data-label={t("assignment")}>{submission.homeworkTitle}</td>
+                    <td data-label={t("submitted")}>{formatSubmitted(submission.submittedAt)} {submission.isLate && <span className="dashboard-late" title={t("late")}>!</span>}</td>
+                    <td data-label={t("status")}>{t("submittedStatus")}</td>
+                    <td data-label={t("actions")}><button type="button" onClick={() => navigate("/homework")}>{t("review")}</button></td>
                   </tr>
                 ))}
               </tbody>
@@ -200,11 +200,11 @@ function DashboardPage() {
               <tbody>
                 {data.studentFinancialReport.map((student) => (
                   <tr key={student.studentId}>
-                    <td>{student.studentName}</td>
-                    <td>{student.lessonBalance}</td>
-                    <td>{student.moneyBalance.toFixed ? student.moneyBalance.toFixed(2) : student.moneyBalance} ₴</td>
-                    <td><span className={`dashboard-finance finance-${student.warningLevel}`}>{student.warningLevel === "high_debt" ? t("debt") : student.warningLevel === "low_balance" ? t("lowBalance") : t("allGood")}</span></td>
-                    <td><button type="button" onClick={() => navigate(`${studentCardPath}/${student.studentId}`)}>{t("showPayments")}</button></td>
+                    <td data-label={t("student")}>{student.studentName}</td>
+                    <td data-label={t("lessonBalance")}>{student.lessonBalance}</td>
+                    <td data-label={t("moneyBalance")}>{student.moneyBalance.toFixed ? student.moneyBalance.toFixed(2) : student.moneyBalance} ₴</td>
+                    <td data-label={t("status")}><span className={`dashboard-finance finance-${student.warningLevel}`}>{student.warningLevel === "high_debt" ? t("debt") : student.warningLevel === "low_balance" ? t("lowBalance") : t("allGood")}</span></td>
+                    <td data-label={t("actions")}><button type="button" onClick={() => navigate(`${studentCardPath}/${student.studentId}`)}>{t("showPayments")}</button></td>
                   </tr>
                 ))}
               </tbody>
