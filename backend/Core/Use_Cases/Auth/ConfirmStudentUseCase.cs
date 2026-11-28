@@ -64,7 +64,7 @@ public class ConfirmStudentUseCase
                 if (teacherMembership == null)
                     return (false, "Teacher is not a member of this school");
             }
-            else if (teacher.SchoolId.HasValue ||
+            else if (student.SchoolId.HasValue || teacher.SchoolId.HasValue ||
                      !(await _membershipRepository.GetByUserIdAsync(teacher.UserId))
                          .Any(membership => membership.WorkspaceType == WorkspaceType.Standalone))
             {

@@ -241,6 +241,15 @@ public sealed class LessonService
         if (!series.IsActive)
             throw new LessonConflictException("This lesson series is no longer active.");
 
+        var now = _clock.GetUtcNow().UtcDateTime;
+        var futureLessons = await _db.LessonEvents
+            .Where(item => item.SeriesId == seriesId && item.Status == LessonStatus.Scheduled &&
+                           item.ScheduledAtUtc >= now)
+            .ToListAsync();
+        var unchangedInstances = futureLessons.Where(item => item.SeriesInstanceIndex.HasValue &&
+            item.ScheduledAtUtc == LocalToUtc(GetOccurrenceDate(series, item.SeriesInstanceIndex.Value).Add(series.StartTime), series.Timezone) &&
+            item.Title == series.Title && item.Description == series.Description && item.Duration == series.Duration &&
+            item.CourseId == series.CourseId && item.Timezone == series.Timezone && item.Notes == null).ToList();
         series.DayOfWeek = dayOfWeek;
         series.StartTime = startTime;
         series.Duration = TimeSpan.FromMinutes(durationMinutes);
@@ -248,12 +257,7 @@ public sealed class LessonService
         series.Description = Normalize(description);
         series.Timezone = timezone;
 
-        var now = _clock.GetUtcNow().UtcDateTime;
-        var futureLessons = await _db.LessonEvents
-            .Where(item => item.SeriesId == seriesId && item.Status == LessonStatus.Scheduled &&
-                           item.ScheduledAtUtc >= now)
-            .ToListAsync();
-        foreach (var lesson in futureLessons)
+        foreach (var lesson in unchangedInstances)
         {
             if (!lesson.SeriesInstanceIndex.HasValue)
                 continue;
@@ -530,9 +534,10 @@ public sealed class LessonService
         return date.AddDays(delta + index * 7);
     }
 
-    private static DateTime LocalToUtc(DateTime local, string timezone)
+    private static DateTime LocalToUtc(DateTime local, string timezone) => LocalToUtc(local, FindZone(timezone));
+
+    internal static DateTime LocalToUtc(DateTime local, TimeZoneInfo zone)
     {
-        var zone = FindZone(timezone);
         local = DateTime.SpecifyKind(local, DateTimeKind.Unspecified);
         if (zone.IsInvalidTime(local))
         {

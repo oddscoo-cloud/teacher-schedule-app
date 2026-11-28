@@ -137,11 +137,12 @@ public sealed class HomeworkFileStorage : IHomeworkFileStorage
                 System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(header.AsSpan(16, 4)) > 0 &&
                 System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(header.AsSpan(20, 4)) > 0)
             {
-                stream.Seek(-8, SeekOrigin.End);
-                var trailer = new byte[8];
+                stream.Seek(-12, SeekOrigin.End);
+                var trailer = new byte[12];
                 await stream.ReadExactlyAsync(trailer, cancellationToken);
                 if (trailer.AsSpan(0, 4).SequenceEqual(new byte[] { 0, 0, 0, 0 }) &&
-                    trailer.AsSpan(4, 4).SequenceEqual("IEND"u8))
+                    trailer.AsSpan(4, 4).SequenceEqual("IEND"u8) &&
+                    trailer.AsSpan(8, 4).SequenceEqual(new byte[] { 0xae, 0x42, 0x60, 0x82 }))
                     return ("image/png", ".png");
             }
         }

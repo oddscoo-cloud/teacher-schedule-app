@@ -42,7 +42,7 @@ dotnet ef migrations script --idempotent
 
 - `/api/auth` — вход и standalone-регистрация
 - `/api/bootstrap` — закрытый bootstrap школы
-- `/api/admin` — управление школой
+- `/api/SchoolAdmin` — управление школой
 - `/api/students` — студенты, назначения и заметки
 - `/api/courses` — каталог курсов
 - `/api/students/{studentId}/finance` — цена, платежи и корректировки

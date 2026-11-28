@@ -46,6 +46,8 @@ public class RegisterRequestDto
     public string FirstName { get; set; } = null!;
     [Required, StringLength(255)]
     public string LastName { get; set; } = null!;
+    public int? SchoolId { get; set; }
+    public int? StandaloneTeacherId { get; set; }
     public string UserType { get; set; } = null!; // "student" или "standalone-teacher"
 }
 
@@ -56,8 +58,23 @@ public class RegisterResponseDto
     public UserDto? User { get; set; }
 }
 
+public sealed class AcceptTeacherInvitationDto
+{
+    [Required, EmailAddress, StringLength(255)]
+    public string Email { get; set; } = null!;
+    [Required, StringLength(255, MinimumLength = 6)]
+    public string Password { get; set; } = null!;
+    [Required, StringLength(255)]
+    public string FirstName { get; set; } = null!;
+    [Required, StringLength(255)]
+    public string LastName { get; set; } = null!;
+    [Required, StringLength(48, MinimumLength = 48)]
+    public string InvitationCode { get; set; } = null!;
+}
+
 public class InviteTeacherRequestDto
 {
+    [Required, EmailAddress, StringLength(255)]
     public string Email { get; set; } = null!;
 }
 

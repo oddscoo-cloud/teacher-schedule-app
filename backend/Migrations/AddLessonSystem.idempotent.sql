@@ -1,3 +1,6 @@
+SET QUOTED_IDENTIFIER ON;
+GO
+
 IF OBJECT_ID(N'[__EFMigrationsHistory]') IS NULL
 BEGIN
     CREATE TABLE [__EFMigrationsHistory] (
@@ -433,7 +436,7 @@ IF NOT EXISTS (
     WHERE [MigrationId] = N'20261118160954_AddStudentManagement'
 )
 BEGIN
-    UPDATE student
+    EXEC(N'UPDATE student
     SET Email = [user].Email
     FROM StudentEntities AS student
     INNER JOIN UserEntities AS [user] ON [user].Id = student.UserId
@@ -444,7 +447,7 @@ BEGIN
     FROM StudentTeacherAssignments AS assignment
     INNER JOIN StudentEntities AS student ON student.Id = assignment.StudentId
     INNER JOIN TeacherEntities AS teacher ON teacher.Id = assignment.TeacherId
-    WHERE student.SchoolId IS NOT NULL AND teacher.SchoolId = student.SchoolId;
+    WHERE student.SchoolId IS NOT NULL AND teacher.SchoolId = student.SchoolId;');
 END;
 
 IF NOT EXISTS (
@@ -594,49 +597,15 @@ IF NOT EXISTS (
     WHERE [MigrationId] = N'20261120132948_RemoveLegacyDemoAccounts'
 )
 BEGIN
-    EXEC(N'DELETE FROM [Teachers]
-    WHERE [Id] = 1;
-    SELECT @@ROWCOUNT');
-END;
+    DELETE FROM Users
+    WHERE (Id = 1 AND Login = 'admin' AND Password = 'admin' AND Role = 'admin' AND TeacherId IS NULL)
+       OR (Id = 2 AND Login = 'teacher1' AND Password = '123' AND Role = 'teacher' AND TeacherId = 1)
+       OR (Id = 3 AND Login = 'teacher2' AND Password = '1234' AND Role = 'teacher' AND TeacherId = 2);
 
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261120132948_RemoveLegacyDemoAccounts'
-)
-BEGIN
-    EXEC(N'DELETE FROM [Teachers]
-    WHERE [Id] = 2;
-    SELECT @@ROWCOUNT');
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261120132948_RemoveLegacyDemoAccounts'
-)
-BEGIN
-    EXEC(N'DELETE FROM [Users]
-    WHERE [Id] = 1;
-    SELECT @@ROWCOUNT');
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261120132948_RemoveLegacyDemoAccounts'
-)
-BEGIN
-    EXEC(N'DELETE FROM [Users]
-    WHERE [Id] = 2;
-    SELECT @@ROWCOUNT');
-END;
-
-IF NOT EXISTS (
-    SELECT * FROM [__EFMigrationsHistory]
-    WHERE [MigrationId] = N'20261120132948_RemoveLegacyDemoAccounts'
-)
-BEGIN
-    EXEC(N'DELETE FROM [Users]
-    WHERE [Id] = 3;
-    SELECT @@ROWCOUNT');
+    DELETE t FROM Teachers AS t
+    WHERE ((t.Id = 1 AND t.Name = 'John Doe') OR (t.Id = 2 AND t.Name = 'Jane Smith'))
+      AND NOT EXISTS (SELECT 1 FROM Lessons AS l WHERE l.TeacherId = t.Id)
+      AND NOT EXISTS (SELECT 1 FROM Users AS u WHERE u.TeacherId = t.Id);
 END;
 
 IF NOT EXISTS (
@@ -669,7 +638,7 @@ BEGIN
         [CreatedAt] datetime2 NOT NULL,
         CONSTRAINT [PK_Homeworks] PRIMARY KEY ([Id]),
         CONSTRAINT [FK_Homeworks_Courses_CourseId] FOREIGN KEY ([CourseId]) REFERENCES [Courses] ([Id]) ON DELETE SET NULL,
-        CONSTRAINT [FK_Homeworks_Schools_SchoolId] FOREIGN KEY ([SchoolId]) REFERENCES [Schools] ([Id]) ON DELETE SET NULL,
+        CONSTRAINT [FK_Homeworks_Schools_SchoolId] FOREIGN KEY ([SchoolId]) REFERENCES [Schools] ([Id]),
         CONSTRAINT [FK_Homeworks_StudentEntities_StudentId] FOREIGN KEY ([StudentId]) REFERENCES [StudentEntities] ([Id]) ON DELETE CASCADE,
         CONSTRAINT [FK_Homeworks_TeacherEntities_TeacherId] FOREIGN KEY ([TeacherId]) REFERENCES [TeacherEntities] ([Id]) ON DELETE NO ACTION
     );

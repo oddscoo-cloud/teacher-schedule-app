@@ -207,7 +207,7 @@ function CalendarPage() {
       start.setDate(start.getDate() - (start.getDay() + 6) % 7);
       return Array.from({ length: 42 }, (_, index) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + index));
     }
-    return Array.from({ length: 5 }, (_, index) => new Date(from.getFullYear(), from.getMonth(), from.getDate() + index));
+    return Array.from({ length: 7 }, (_, index) => new Date(from.getFullYear(), from.getMonth(), from.getDate() + index));
   }, [date, from, view]);
 
   return (

@@ -12,53 +12,23 @@ namespace backend.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DeleteData(
-                table: "Teachers",
-                keyColumn: "Id",
-                keyValue: 1);
+            migrationBuilder.Sql("""
+                DELETE FROM Users
+                WHERE (Id = 1 AND Login = 'admin' AND Password = 'admin' AND Role = 'admin' AND TeacherId IS NULL)
+                   OR (Id = 2 AND Login = 'teacher1' AND Password = '123' AND Role = 'teacher' AND TeacherId = 1)
+                   OR (Id = 3 AND Login = 'teacher2' AND Password = '1234' AND Role = 'teacher' AND TeacherId = 2);
 
-            migrationBuilder.DeleteData(
-                table: "Teachers",
-                keyColumn: "Id",
-                keyValue: 2);
-
-            migrationBuilder.DeleteData(
-                table: "Users",
-                keyColumn: "Id",
-                keyValue: 1);
-
-            migrationBuilder.DeleteData(
-                table: "Users",
-                keyColumn: "Id",
-                keyValue: 2);
-
-            migrationBuilder.DeleteData(
-                table: "Users",
-                keyColumn: "Id",
-                keyValue: 3);
+                DELETE t FROM Teachers AS t
+                WHERE ((t.Id = 1 AND t.Name = 'John Doe') OR (t.Id = 2 AND t.Name = 'Jane Smith'))
+                  AND NOT EXISTS (SELECT 1 FROM Lessons AS l WHERE l.TeacherId = t.Id)
+                  AND NOT EXISTS (SELECT 1 FROM Users AS u WHERE u.TeacherId = t.Id);
+                """);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.InsertData(
-                table: "Teachers",
-                columns: new[] { "Id", "Name" },
-                values: new object[,]
-                {
-                    { 1, "John Doe" },
-                    { 2, "Jane Smith" }
-                });
-
-            migrationBuilder.InsertData(
-                table: "Users",
-                columns: new[] { "Id", "Login", "Password", "Role", "TeacherId" },
-                values: new object[,]
-                {
-                    { 1, "admin", "admin", "admin", null },
-                    { 2, "teacher1", "123", "teacher", 1 },
-                    { 3, "teacher2", "1234", "teacher", 2 }
-                });
+            // Removed demo credentials cannot be reconstructed reliably when legacy IDs were reused.
         }
     }
 }

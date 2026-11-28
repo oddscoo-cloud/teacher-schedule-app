@@ -48,7 +48,7 @@ namespace backend.Migrations
 
             migrationBuilder.Sql(
                 """
-                UPDATE student
+                EXEC(N'UPDATE student
                 SET Email = [user].Email
                 FROM StudentEntities AS student
                 INNER JOIN UserEntities AS [user] ON [user].Id = student.UserId
@@ -59,7 +59,7 @@ namespace backend.Migrations
                 FROM StudentTeacherAssignments AS assignment
                 INNER JOIN StudentEntities AS student ON student.Id = assignment.StudentId
                 INNER JOIN TeacherEntities AS teacher ON teacher.Id = assignment.TeacherId
-                WHERE student.SchoolId IS NOT NULL AND teacher.SchoolId = student.SchoolId;
+                WHERE student.SchoolId IS NOT NULL AND teacher.SchoolId = student.SchoolId;');
                 """);
 
             migrationBuilder.CreateTable(

@@ -31,7 +31,8 @@ public sealed class DashboardService
     public async Task<DashboardViewModel?> GetTodaysDashboardAsync(
         int userId,
         UserRole role,
-        int membershipId)
+        int membershipId,
+        TimeZoneInfo zone)
     {
         if (role == UserRole.Student)
             return null;
@@ -41,9 +42,9 @@ public sealed class DashboardService
             return null;
 
         var now = _clock.GetUtcNow();
-        var utcToday = now.UtcDateTime.Date;
-        var from = new DateTimeOffset(DateTime.SpecifyKind(utcToday, DateTimeKind.Utc));
-        var to = from.AddDays(1);
+        var today = TimeZoneInfo.ConvertTime(now, zone).Date;
+        var from = LessonService.LocalToUtc(today, zone);
+        var to = LessonService.LocalToUtc(today.AddDays(1), zone);
 
         var lessonEntities = await _lessons.GetLessonsAsync(
             userId, role, membershipId, from, to);

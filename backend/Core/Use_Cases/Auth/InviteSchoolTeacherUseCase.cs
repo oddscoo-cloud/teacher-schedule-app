@@ -26,7 +26,7 @@ public class InviteSchoolTeacherUseCase
         _authService = authService;
     }
 
-    public async Task<(bool success, string message)> ExecuteAsync(string teacherEmail, int schoolId)
+    public async Task<(bool success, string message)> ExecuteAsync(string teacherEmail, int schoolId, string? invitationCode = null)
     {
         var school = await _schoolRepository.GetByIdAsync(schoolId);
         if (school == null)
@@ -75,7 +75,7 @@ public class InviteSchoolTeacherUseCase
         var newUser = new UserEntity
         {
             Email = teacherEmail,
-            PasswordHash = _authService.HashPassword(Guid.NewGuid().ToString().Substring(0, 12)),
+            PasswordHash = _authService.HashPassword(invitationCode ?? Guid.NewGuid().ToString("N")),
             Role = UserRole.Teacher,
             Status = AccountStatus.Pending
         };
@@ -102,6 +102,6 @@ public class InviteSchoolTeacherUseCase
 
         await _teacherRepository.CreateAsync(teacher);
 
-        return (true, "Teacher invitation sent. They will receive setup instructions via email (implementation pending)");
+        return (true, "Teacher invitation created");
     }
 }
