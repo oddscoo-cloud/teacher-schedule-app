@@ -14,14 +14,15 @@ import {
   updateLessonStatus,
 } from "../../api";
 import "./CalendarPage.css";
+import { useI18n } from "../../i18n";
 
 const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 const pad = (value) => String(value).padStart(2, "0");
 const inputDate = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 const inputTime = (date) => `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 const startOfDay = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
-const formatDate = (date) => new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" }).format(date);
-const formatClock = (date) => new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" }).format(date);
+const formatDate = (locale, date) => new Intl.DateTimeFormat(locale, { weekday: "long", month: "long", day: "numeric" }).format(date);
+const formatClock = (locale, date) => new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }).format(date);
 const weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 function rangeFor(date, view) {
@@ -44,6 +45,7 @@ function asLocalDateTime(value) {
 }
 
 function CalendarPage() {
+  const { t, locale } = useI18n();
   const location = useLocation();
   const navigate = useNavigate();
   const { id: routeLessonId } = useParams();
@@ -195,8 +197,8 @@ function CalendarPage() {
 
   const filtered = lessons;
   const heading = view === "month"
-    ? new Intl.DateTimeFormat(undefined, { month: "long", year: "numeric" }).format(date)
-    : view === "day" ? formatDate(date) : `${formatDate(from)} – ${formatDate(new Date(to.getTime() - 86400000))}`;
+    ? new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(date)
+    : view === "day" ? formatDate(locale, date) : `${formatDate(locale, from)} – ${formatDate(locale, new Date(to.getTime() - 86400000))}`;
   const days = useMemo(() => {
     if (view === "day") return [startOfDay(date)];
     if (view === "month") {
@@ -212,32 +214,32 @@ function CalendarPage() {
     <main className="calendar-page">
       <header className="calendar-header">
         <div>
-          <p className="calendar-eyebrow">Планирование занятий</p>
-          <h1>Календарь</h1>
+          <p className="calendar-eyebrow">{t("planning")}</p>
+          <h1>{t("calendar")}</h1>
           <p className="calendar-subtitle">{heading} · {timezone}</p>
         </div>
-        <button type="button" className="calendar-primary" onClick={() => openNew(date)}>+ Новое занятие</button>
+        <button type="button" className="calendar-primary" onClick={() => openNew(date)}>{t("newLesson")}</button>
       </header>
 
-      <section className="calendar-toolbar" aria-label="Настройки календаря">
+      <section className="calendar-toolbar" aria-label={t("calendarSettings")}>
         <div className="calendar-navigation">
-          <button type="button" onClick={() => changeDate(-1)} aria-label="Предыдущий период">‹</button>
-          <button type="button" onClick={() => setDate(new Date())}>Сегодня</button>
-          <button type="button" onClick={() => changeDate(1)} aria-label="Следующий период">›</button>
+          <button type="button" onClick={() => changeDate(-1)} aria-label={t("previousPeriod")}>‹</button>
+          <button type="button" onClick={() => setDate(new Date())}>{t("today")}</button>
+          <button type="button" onClick={() => changeDate(1)} aria-label={t("nextPeriod")}>›</button>
         </div>
         <div className="calendar-filters">
-          <select aria-label="Ученик" value={studentFilter} onChange={(event) => setStudentFilter(event.target.value)}>
-            <option value="">Все ученики</option>
+          <select aria-label={t("student")} value={studentFilter} onChange={(event) => setStudentFilter(event.target.value)}>
+            <option value=""> {t("allStudents")}</option>
             {students.map((student) => <option key={student.id} value={student.id}>{student.firstName} {student.lastName}</option>)}
           </select>
-          <select aria-label="Курс" value={courseFilter} onChange={(event) => setCourseFilter(event.target.value)}>
-            <option value="">Все курсы</option>
+          <select aria-label={t("course")} value={courseFilter} onChange={(event) => setCourseFilter(event.target.value)}>
+            <option value=""> {t("allCourses")}</option>
             {courses.map((course) => <option key={course.id} value={course.id}>{course.name}</option>)}
           </select>
-          <div className="calendar-view-switch" role="group" aria-label="Вид календаря">
+          <div className="calendar-view-switch" role="group" aria-label={t("calendarView")}>
             {["day", "week", "month"].map((item) => (
               <button type="button" key={item} className={view === item ? "active" : ""} onClick={() => setView(item)}>
-                {{ day: "День", week: "Неделя", month: "Месяц" }[item]}
+                {{ day: t("day"), week: t("week"), month: t("month") }[item]}
               </button>
             ))}
           </div>
@@ -245,78 +247,78 @@ function CalendarPage() {
       </section>
 
       {error && <p className="calendar-error" role="alert">{error}</p>}
-      {loading ? <p className="calendar-empty">Загружаем занятия…</p> : filtered.length === 0 ? null : null}
+      {loading ? <p className="calendar-empty">{t("loadingLessons")}</p> : filtered.length === 0 ? null : null}
       {!loading && view === "month" ? (
-        <section className="month-grid" aria-label="Месяц">
-          {["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"].map((name) => <strong className="month-weekday" key={name}>{name}</strong>)}
+        <section className="month-grid" aria-label={t("month")}>
+          {[t("monShort"), t("tueShort"), t("wedShort"), t("thuShort"), t("friShort"), t("satShort"), t("sunShort")].map((name) => <strong className="month-weekday" key={name}>{name}</strong>)}
           {days.map((day) => {
             const items = filtered.filter((lesson) => new Date(lesson.scheduledAt).toDateString() === day.toDateString());
             return (
               <button type="button" key={day.toISOString()} className={`month-day${day.getMonth() !== date.getMonth() ? " outside" : ""}`} onClick={() => { setDate(day); setView("day"); }}>
                 <span>{day.getDate()}</span>
-                {items.slice(0, 3).map((lesson) => <small key={lesson.id} className={`month-dot status-${lesson.status.toLowerCase()}`}>{formatClock(new Date(lesson.scheduledAt))} {lesson.title}</small>)}
-                {items.length > 3 && <small>+{items.length - 3} ещё</small>}
+                {items.slice(0, 3).map((lesson) => <small key={lesson.id} className={`month-dot status-${lesson.status.toLowerCase()}`}>{formatClock(locale, new Date(lesson.scheduledAt))} {lesson.title}</small>)}
+                {items.length > 3 && <small>+{items.length - 3} {t("more")}</small>}
               </button>
             );
           })}
         </section>
       ) : !loading ? (
-        <section className={`calendar-days ${view === "day" ? "single-day" : ""}`} aria-label={view === "day" ? "День" : "Неделя"}>
+        <section className={`calendar-days ${view === "day" ? "single-day" : ""}`} aria-label={view === "day" ? t("day") : t("week")}>
           {days.map((day) => {
             const items = filtered.filter((lesson) => new Date(lesson.scheduledAt).toDateString() === day.toDateString());
             return (
               <section key={day.toISOString()} className="calendar-day-column">
-                <header className="calendar-day-heading"><h2>{formatDate(day)}</h2><span>{items.length}</span></header>
+                <header className="calendar-day-heading"><h2>{formatDate(locale, day)}</h2><span>{items.length}</span></header>
                 {items.length ? (
                   <ul className="calendar-lesson-list">
                     {items.sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt)).map((lesson) => (
                       <li key={lesson.id}>
                         <button type="button" className={`calendar-lesson status-${lesson.status.toLowerCase()}`} onClick={() => setSelected(lesson)}>
-                          <time>{formatClock(new Date(lesson.scheduledAt))}</time>
+                          <time>{formatClock(locale, new Date(lesson.scheduledAt))}</time>
                           <strong>{lesson.title}</strong>
                           <span>{lesson.studentName}</span>
-                          <small>{lesson.status === "Scheduled" ? "Запланировано" : lesson.status === "Completed" ? "Проведено" : lesson.status === "Cancelled" ? "Отменено" : "Перенесено"}</small>
+                          <small>{lesson.status === "Scheduled" ? t("scheduled") : lesson.status === "Completed" ? t("completed") : lesson.status === "Cancelled" ? t("cancelled") : t("postponed")}</small>
                         </button>
                       </li>
                     ))}
                   </ul>
-                ) : <p className="calendar-empty-day">Свободный день</p>}
-                <button type="button" className="calendar-add-slot" onClick={() => openNew(day)}>+ Добавить</button>
+                ) : <p className="calendar-empty-day">{t("freeDay")}</p>}
+                <button type="button" className="calendar-add-slot" onClick={() => openNew(day)}>+ {t("add")}</button>
               </section>
             );
           })}
         </section>
       ) : null}
-      {!loading && filtered.length === 0 && <p className="calendar-empty">На этот период занятий нет.</p>}
+      {!loading && filtered.length === 0 && <p className="calendar-empty">{t("noLessonsPeriod")}</p>}
 
       {editor && (
         <div className="calendar-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setEditor(null); }}>
           <section className="calendar-dialog" role="dialog" aria-modal="true" aria-labelledby="lesson-form-title">
-            <button type="button" className="dialog-close" onClick={() => setEditor(null)} aria-label="Закрыть">×</button>
-            <h2 id="lesson-form-title">{editor.lesson ? "Изменить занятие" : "Новое занятие"}</h2>
+            <button type="button" className="dialog-close" onClick={() => setEditor(null)} aria-label={t("close")}>×</button>
+            <h2 id="lesson-form-title">{editor.lesson ? t("editLesson") : t("newLesson")}</h2>
             <form onSubmit={saveLesson} className="calendar-form">
-              <label>Ученик<select name="studentId" required defaultValue={editor.lesson?.studentId || studentFilter}>
-                <option value="">Выберите ученика</option>{students.map((item) => <option key={item.id} value={item.id}>{item.firstName} {item.lastName}</option>)}
+              <label>{t("student")}<select name="studentId" required defaultValue={editor.lesson?.studentId || studentFilter}>
+                <option value=""> {t("chooseStudent")}</option>{students.map((item) => <option key={item.id} value={item.id}>{item.firstName} {item.lastName}</option>)}
               </select></label>
-              <label>Курс<select name="courseId" defaultValue={editor.lesson?.courseId || ""}><option value="">Без курса</option>{courses.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-              {isAdmin && <label>Преподаватель<select name="teacherId" required defaultValue={editor.lesson?.teacherId || ""}>
-                <option value="">Выберите преподавателя</option>{teachers.map((item) => <option key={item.id} value={item.id}>{item.firstName} {item.lastName}</option>)}
+              <label>{t("course")}<select name="courseId" defaultValue={editor.lesson?.courseId || ""}><option value=""> {t("withoutCourse")}</option>{courses.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+              {isAdmin && <label>{t("teacher")}<select name="teacherId" required defaultValue={editor.lesson?.teacherId || ""}>
+                <option value=""> {t("chooseTeacher")}</option>{teachers.map((item) => <option key={item.id} value={item.id}>{item.firstName} {item.lastName}</option>)}
               </select></label>}
-              <label>Название<input name="title" maxLength="255" required defaultValue={editor.lesson?.title || ""} /></label>
-              <label>Описание<textarea name="description" maxLength="4000" defaultValue={editor.lesson?.description || ""} /></label>
+              <label>{t("title")}<input name="title" maxLength="255" required defaultValue={editor.lesson?.title || ""} /></label>
+              <label>{t("description")}<textarea name="description" maxLength="4000" defaultValue={editor.lesson?.description || ""} /></label>
               <div className="calendar-form-row">
-                <label>Дата<input name="date" type="date" required defaultValue={editor.lesson ? asLocalDateTime(editor.lesson.scheduledAt).date : inputDate(editor.initialDate || date)} /></label>
-                <label>Время<input name="time" type="time" required defaultValue={editor.lesson ? asLocalDateTime(editor.lesson.scheduledAt).time : "09:00"} /></label>
-                <label>Минут<input name="durationMinutes" type="number" min="1" max="1440" required defaultValue={editor.lesson?.durationMinutes || 60} /></label>
+                <label>{t("date")}<input name="date" type="date" required defaultValue={editor.lesson ? asLocalDateTime(editor.lesson.scheduledAt).date : inputDate(editor.initialDate || date)} /></label>
+                <label>{t("time")}<input name="time" type="time" required defaultValue={editor.lesson ? asLocalDateTime(editor.lesson.scheduledAt).time : "09:00"} /></label>
+                <label>{t("minutes")}<input name="durationMinutes" type="number" min="1" max="1440" required defaultValue={editor.lesson?.durationMinutes || 60} /></label>
               </div>
-              <label className="calendar-checkbox"><input type="checkbox" name="series" disabled={Boolean(editor.lesson)} /> Еженедельно повторять</label>
-              {editor.lesson?.seriesId && <label className="calendar-checkbox"><input type="checkbox" name="applySeries" /> Изменить всю серию (будущие занятия)</label>}
-              {(!editor.lesson || editor.lesson.seriesId) && <label>День недели серии<select name="dayOfWeek" defaultValue={editor.lesson ? (new Date(editor.lesson.scheduledAt).getDay() + 6) % 7 : ((editor.initialDate || date).getDay() + 6) % 7}>
-                {weekdays.map((name, index) => <option key={name} value={index}>{["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"][index]}</option>)}
+              <label className="calendar-checkbox"><input type="checkbox" name="series" disabled={Boolean(editor.lesson)} /> {t("repeatWeekly")}</label>
+              {editor.lesson?.seriesId && <label className="calendar-checkbox"><input type="checkbox" name="applySeries" /> {t("editWholeSeries")}</label>}
+              {(!editor.lesson || editor.lesson.seriesId) && <label>{t("dayOfWeek")}<select name="dayOfWeek" defaultValue={editor.lesson ? (new Date(editor.lesson.scheduledAt).getDay() + 6) % 7 : ((editor.initialDate || date).getDay() + 6) % 7}>
+                {weekdays.map((name, index) => <option key={name} value={index}>{[t("monday"),t("tuesday"),t("wednesday"),t("thursday"),t("friday"),t("saturday"),t("sunday")][index]}</option>)}
               </select></label>}
-              {!editor.lesson && <label>Повторять до (необязательно)<input name="endDate" type="date" /></label>}
-              {editor.lesson && <label>Заметки<textarea name="notes" maxLength="4000" defaultValue={editor.lesson.notes || ""} /></label>}
-              <footer><button type="button" onClick={() => setEditor(null)}>Назад</button><button className="calendar-primary" disabled={busy}>{busy ? "Сохраняем…" : "Сохранить"}</button></footer>
+              {!editor.lesson && <label>{t("repeatUntil")}<input name="endDate" type="date" /></label>}
+              {editor.lesson && <label>{t("notes")}<textarea name="notes" maxLength="4000" defaultValue={editor.lesson.notes || ""} /></label>}
+              <footer><button type="button" onClick={() => setEditor(null)}>{t("back")}</button><button className="calendar-primary" disabled={busy}>{busy ? t("saving") : t("save")}</button></footer>
             </form>
           </section>
         </div>
@@ -325,22 +327,22 @@ function CalendarPage() {
       {selected && (
         <div className="calendar-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelected(null); }}>
           <section className="calendar-dialog lesson-details" role="dialog" aria-modal="true" aria-labelledby="lesson-detail-title">
-            <button type="button" className="dialog-close" onClick={() => setSelected(null)} aria-label="Закрыть">×</button>
-            <p className={`calendar-status status-${selected.status.toLowerCase()}`}>{selected.status}</p>
+            <button type="button" className="dialog-close" onClick={() => setSelected(null)} aria-label={t("close")}>×</button>
+            <p className={`calendar-status status-${selected.status.toLowerCase()}`}>{(( {Scheduled:t("scheduled"),Completed:t("completed"),Cancelled:t("cancelled"),Rescheduled:t("postponed")} )[selected.status]||selected.status)}</p>
             <h2 id="lesson-detail-title">{selected.title}</h2>
             <p>{selected.studentName}{selected.courseName ? ` · ${selected.courseName}` : ""}</p>
-            <p>{formatDate(new Date(selected.scheduledAt))}, {formatClock(new Date(selected.scheduledAt))} · {selected.durationMinutes} мин.</p>
-            <p>{selected.description || "Нет описания."}</p>
-            {selected.notes && <p><strong>Заметки:</strong> {selected.notes}</p>}
-            {selected.statusReason && <p><strong>Причина изменения:</strong> {selected.statusReason} · {new Date(selected.modifiedAtUtc).toLocaleString()}</p>}
-            {!!selected.rescheduleHistory?.length && <div><h3>История переносов</h3><ul>{selected.rescheduleHistory.map((item) => <li key={`${item.originalLessonId}-${item.newLessonId}`}>{new Date(item.rescheduledAt).toLocaleString()} — {item.reason || "Без причины"}</li>)}</ul></div>}
+            <p>{formatDate(locale, new Date(selected.scheduledAt))}, {formatClock(locale, new Date(selected.scheduledAt))} · {selected.durationMinutes} {t("minutes").toLowerCase()}.</p>
+            <p>{selected.description || t("noDescription")}</p>
+            {selected.notes && <p><strong>{t("notes")}:</strong> {selected.notes}</p>}
+            {selected.statusReason && <p><strong>{t("reasonChanged")}:</strong> {selected.statusReason} · {new Date(selected.modifiedAtUtc).toLocaleString(locale)}</p>}
+            {!!selected.rescheduleHistory?.length && <div><h3>{t("rescheduleHistory")}</h3><ul>{selected.rescheduleHistory.map((item) => <li key={`${item.originalLessonId}-${item.newLessonId}`}>{new Date(item.rescheduledAt).toLocaleString(locale)} — {item.reason || t("noReason")}</li>)}</ul></div>}
             {selected.status === "Scheduled" && <div className="lesson-actions">
-              <button type="button" onClick={() => act(() => updateLessonStatus(selected.id, "Completed"))}>Провести</button>
-              <button type="button" onClick={() => act(() => updateLessonStatus(selected.id, "Cancelled"))}>Отменить</button>
-              <button type="button" onClick={() => { setReschedule(selected); setSelected(null); }}>Перенести</button>
-              <button type="button" onClick={() => { setEditor({ lesson: selected, series: false }); setSelected(null); }}>Изменить</button>
+              <button type="button" onClick={() => act(() => updateLessonStatus(selected.id, "Completed"))}>{t("complete")}</button>
+              <button type="button" onClick={() => act(() => updateLessonStatus(selected.id, "Cancelled"))}>{t("cancel")}</button>
+              <button type="button" onClick={() => { setReschedule(selected); setSelected(null); }}>{t("reschedule")}</button>
+              <button type="button" onClick={() => { setEditor({ lesson: selected, series: false }); setSelected(null); }}>{t("edit")}</button>
             </div>}
-            <button type="button" onClick={() => navigate(isAdmin ? "/admin/school/calendar" : `/teacher/lessons/${selected.id}`)}>Открыть подробности</button>
+            <button type="button" onClick={() => navigate(isAdmin ? "/admin/school/calendar" : `/teacher/lessons/${selected.id}`)}>{t("openDetails")}</button>
           </section>
         </div>
       )}
@@ -348,13 +350,13 @@ function CalendarPage() {
       {reschedule && (
         <div className="calendar-overlay">
           <section className="calendar-dialog" role="dialog" aria-modal="true" aria-labelledby="reschedule-title">
-            <button type="button" className="dialog-close" onClick={() => setReschedule(null)} aria-label="Закрыть">×</button>
-            <h2 id="reschedule-title">Перенести занятие</h2>
+            <button type="button" className="dialog-close" onClick={() => setReschedule(null)} aria-label={t("close")}>×</button>
+            <h2 id="reschedule-title">{t("rescheduleLesson")}</h2>
             <form onSubmit={saveReschedule} className="calendar-form">
-              <label>Дата<input name="date" type="date" required defaultValue={asLocalDateTime(reschedule.scheduledAt).date} /></label>
-              <label>Время<input name="time" type="time" required defaultValue={asLocalDateTime(reschedule.scheduledAt).time} /></label>
-              <label>Причина<input name="reason" maxLength="500" /></label>
-              <footer><button type="button" onClick={() => setReschedule(null)}>Назад</button><button className="calendar-primary" disabled={busy}>Подтвердить перенос</button></footer>
+              <label>{t("date")}<input name="date" type="date" required defaultValue={asLocalDateTime(reschedule.scheduledAt).date} /></label>
+              <label>{t("time")}<input name="time" type="time" required defaultValue={asLocalDateTime(reschedule.scheduledAt).time} /></label>
+              <label>{t("reason")}<input name="reason" maxLength="500" /></label>
+              <footer><button type="button" onClick={() => setReschedule(null)}>{t("back")}</button><button className="calendar-primary" disabled={busy}>{t("confirmReschedule")}</button></footer>
             </form>
           </section>
         </div>

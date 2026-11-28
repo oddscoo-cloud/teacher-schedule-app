@@ -3,8 +3,10 @@ import { Link } from "react-router-dom";
 import { fetchCourses, fetchStudents } from "../../api";
 import CourseFilter from "./CourseFilter";
 import "./StudentManagement.css";
+import { useI18n } from "../../i18n";
 
 const StudentList = ({ admin = false }) => {
+  const { t } = useI18n();
   const [students, setStudents] = useState([]);
   const [courses, setCourses] = useState([]);
   const [search, setSearch] = useState("");
@@ -59,48 +61,48 @@ const StudentList = ({ admin = false }) => {
     ? "/admin/school/students/new"
     : "/teacher/students/new";
   const statusLabels = {
-    Active: "Активный",
-    Pending: "Ожидает подтверждения",
-    Disabled: "Отключён",
+    Active: t("active"),
+    Pending: t("pending"),
+    Disabled: t("disabled"),
   };
 
   return (
     <main className="student-management">
       <header className="student-page-header">
-        <h1>{admin ? "Ученики школы" : "Мои ученики"}</h1>
+        <h1>{admin ? t("schoolStudents") : t("myStudents")}</h1>
         <Link className="student-primary-button" to={newStudentPath}>
-          Добавить ученика
+          {t("addStudent")}
         </Link>
       </header>
 
-      <section className="student-filters" aria-label="Фильтры учеников">
+      <section className="student-filters" aria-label={t("studentFilters")}>
         <label className="student-filter">
-          Поиск
+          {t("search")}
           <input
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Имя, фамилия или email"
+            placeholder={t("searchPlaceholder")}
           />
         </label>
         <CourseFilter courses={courses} value={course} onChange={setCourse} />
         <label className="student-filter">
-          Статус
+          {t("status")}
           <select value={status} onChange={(event) => setStatus(event.target.value)}>
-            <option value="">Любой</option>
-            <option value="Active">Активный</option>
-            <option value="Pending">Ожидает подтверждения</option>
-            <option value="Disabled">Отключен</option>
+            <option value=""> {t("anyStatus")}</option>
+            <option value="Active">{t("active")}</option>
+            <option value="Pending">{t("pending")}</option>
+            <option value="Disabled">{t("disabled")}</option>
           </select>
         </label>
       </section>
 
       {courseError && <p className="student-inline-warning">{courseError}</p>}
       {error && <p role="alert" className="student-error">{error}</p>}
-      {loading && <p>Загрузка учеников...</p>}
+      {loading && <p>{t("loadingStudents")}</p>}
       {!loading && !error && students.length === 0 && (
         <p className="student-empty">
-          Ученики не найдены. Измените условия поиска или добавьте нового ученика.
+          {t("studentsNotFound")}
         </p>
       )}
       {!loading && students.length > 0 && (
@@ -108,10 +110,10 @@ const StudentList = ({ admin = false }) => {
           <table className="student-table">
             <thead>
               <tr>
-                <th>Ученик</th>
-                <th>Email</th>
-                <th>Телефон</th>
-                <th>Статус</th>
+                <th>{t("student")}</th>
+                <th>{t("email")}</th>
+                <th>{t("phone")}</th>
+                <th>{t("status")}</th>
               </tr>
             </thead>
             <tbody>
@@ -128,7 +130,7 @@ const StudentList = ({ admin = false }) => {
                   <td>{student.phoneNumber || "—"}</td>
                   <td>
                     <span className={`student-status student-status-${student.status?.toLowerCase() || "default"}`}>
-                      {statusLabels[student.status] || student.status || "Не указан"}
+                      {statusLabels[student.status] || student.status || t("unspecified")}
                     </span>
                   </td>
                 </tr>

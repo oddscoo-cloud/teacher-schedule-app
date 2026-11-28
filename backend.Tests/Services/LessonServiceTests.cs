@@ -19,8 +19,7 @@ public class LessonServiceTests
             new DateTimeOffset(2025, 1, 1, 0, 0, 0, TimeSpan.Zero));
 
         var exact = await CreateLessonAsync(service, new DateTimeOffset(2026, 1, 1, 15, 0, 0, TimeSpan.Zero));
-        var outside = await CreateLessonAsync(service, new DateTimeOffset(2026, 1, 1, 15, 0, 1, TimeSpan.Zero));
-        var inside = await CreateLessonAsync(service, new DateTimeOffset(2026, 1, 1, 15, 0, 0, TimeSpan.Zero));
+        var outside = await CreateLessonAsync(service, new DateTimeOffset(2026, 1, 1, 16, 0, 0, TimeSpan.Zero));
 
         Assert.True(await service.ChangeStatusAsync(2, UserRole.Teacher, 101, exact.Id, LessonStatus.Cancelled));
         Assert.Empty(await db.StudentLessonCharges.ToListAsync());
@@ -28,11 +27,29 @@ public class LessonServiceTests
         Assert.Empty(await db.StudentLessonCharges.ToListAsync());
 
         clock.Set(new DateTimeOffset(2026, 1, 1, 10, 0, 1, TimeSpan.Zero));
+        var inside = await CreateLessonAsync(service, new DateTimeOffset(2026, 1, 1, 15, 0, 0, TimeSpan.Zero));
         Assert.True(await service.ChangeStatusAsync(2, UserRole.Teacher, 101, inside.Id, LessonStatus.Cancelled));
         var charge = Assert.Single(await db.StudentLessonCharges.ToListAsync());
         Assert.Equal(inside.Id, charge.SourceLessonId);
         Assert.Equal(StudentLessonChargeType.LateCancellation, charge.ChargeType);
         Assert.Equal(new DateTime(2026, 1, 1, 10, 0, 1, DateTimeKind.Utc), charge.ChargedAt.UtcDateTime);
+    }
+
+    [Fact]
+    public async Task CreateLessonAsync_RejectsOverlappingSlotForTheSameTeacher()
+    {
+        await using var db = CreateContext();
+        await SeedWorkspaceAsync(db);
+        var service = CreateLessonService(db, new AdjustableTimeProvider(DateTimeOffset.UtcNow));
+
+        await CreateLessonAsync(service, new DateTimeOffset(2026, 6, 1, 10, 0, 0, TimeSpan.Zero));
+
+        await Assert.ThrowsAsync<LessonConflictException>(() => service.CreateLessonAsync(
+            2, UserRole.Teacher, 101, 1, null, null, "Overlapping lesson", null,
+            new DateTimeOffset(2026, 6, 1, 10, 30, 0, TimeSpan.Zero),
+            60, "UTC"));
+
+        Assert.Single(await db.LessonEvents.ToListAsync());
     }
 
     [Fact]

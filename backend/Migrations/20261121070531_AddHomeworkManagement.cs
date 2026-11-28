@@ -40,7 +40,7 @@ namespace backend.Migrations
                         column: x => x.SchoolId,
                         principalTable: "Schools",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.SetNull);
+                        onDelete: ReferentialAction.NoAction);
                     table.ForeignKey(
                         name: "FK_Homeworks_StudentEntities_StudentId",
                         column: x => x.StudentId,

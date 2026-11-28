@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { createStudent, fetchCourses, fetchStudent, updateStudent } from "../../api";
 import "./StudentManagement.css";
+import { useI18n } from "../../i18n";
 
 const blankStudent = {
   firstName: "",
@@ -15,6 +16,7 @@ const blankStudent = {
 };
 
 const StudentForm = ({ admin = false }) => {
+  const { t } = useI18n();
   const { id } = useParams();
   const navigate = useNavigate();
   const [student, setStudent] = useState(blankStudent);
@@ -79,11 +81,11 @@ const StudentForm = ({ admin = false }) => {
 
   return (
     <main className="student-management student-form-page">
-      <h1>{id ? "Редактирование ученика" : "Новый ученик"}</h1>
+      <h1>{id ? t("editStudent") : t("newStudent")}</h1>
       {error && <p role="alert" className="student-error">{error}</p>}
       <form className="student-form" onSubmit={save}>
         <label>
-          Фамилия *
+          {t("lastNameRequired")}
           <input
             required
             maxLength="255"
@@ -92,7 +94,7 @@ const StudentForm = ({ admin = false }) => {
           />
         </label>
         <label>
-          Имя *
+          {t("firstNameRequired")}
           <input
             required
             maxLength="255"
@@ -101,7 +103,7 @@ const StudentForm = ({ admin = false }) => {
           />
         </label>
         <label>
-          Отчество
+          {t("patronymic")}
           <input
             maxLength="255"
             value={student.patronymic || ""}
@@ -117,7 +119,7 @@ const StudentForm = ({ admin = false }) => {
           />
         </label>
         <label>
-          Телефон
+          {t("phone")}
           <input
             type="tel"
             value={student.phoneNumber || ""}
@@ -125,7 +127,7 @@ const StudentForm = ({ admin = false }) => {
           />
         </label>
         <label>
-          Дата рождения
+          {t("birthDateLabel")}
           <input
             type="date"
             value={student.dateOfBirth || ""}
@@ -134,7 +136,7 @@ const StudentForm = ({ admin = false }) => {
         </label>
         {courses.length > 0 && (
           <label>
-            Курсы
+            {t("courses")}
             <select
               multiple
               value={student.courseIds.map(String)}
@@ -152,11 +154,11 @@ const StudentForm = ({ admin = false }) => {
           </label>
         )}
         <fieldset className="student-contacts-form">
-          <legend>Родители и опекуны</legend>
+          <legend>{t("parentsGuardians")}</legend>
           {student.contacts.map((contact, index) => (
             <div className="student-contact-fields" key={`contact-${index}`}>
               <label>
-                Имя *
+                {t("firstNameRequired")}
                 <input
                   required
                   value={contact.firstName}
@@ -168,7 +170,7 @@ const StudentForm = ({ admin = false }) => {
                 />
               </label>
               <label>
-                Фамилия *
+                {t("lastNameRequired")}
                 <input
                   required
                   value={contact.lastName}
@@ -192,7 +194,7 @@ const StudentForm = ({ admin = false }) => {
                 />
               </label>
               <label>
-                Телефон
+                {t("phone")}
                 <input
                   type="tel"
                   value={contact.phoneNumber || ""}
@@ -204,7 +206,7 @@ const StudentForm = ({ admin = false }) => {
                 />
               </label>
               <label>
-                Кем приходится
+                {t("relationship")}
                 <input
                   value={contact.relationship || ""}
                   onChange={(event) => {
@@ -223,7 +225,7 @@ const StudentForm = ({ admin = false }) => {
                   )
                 }
               >
-                Удалить контакт
+                {t("removeContact")}
               </button>
             </div>
           ))}
@@ -236,15 +238,15 @@ const StudentForm = ({ admin = false }) => {
               ])
             }
           >
-            Добавить контакт
+            {t("addContact")}
           </button>
         </fieldset>
         <div className="student-form-actions">
           <button type="submit" disabled={saving}>
-            {saving ? "Сохранение..." : "Сохранить"}
+            {saving ? t("savingStudent") : t("save")}
           </button>
           <Link to={admin ? "/admin/school/students" : "/teacher/students"}>
-            Отмена
+            {t("cancelAction")}
           </Link>
         </div>
       </form>

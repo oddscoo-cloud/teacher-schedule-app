@@ -24,7 +24,11 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__DefaultConnection: Server=db,1433;Database=TeacherScheduleDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;Encrypt=True
-      HomeworkFiles__StoragePath: /app/App_Data/homework
+      Jwt__SecretKey: ${JWT_SIGNING_KEY:?Set JWT_SIGNING_KEY in .env}
+      Jwt__Issuer: teacher-schedule-app
+      Jwt__Audience: teacher-schedule-app-users
+      Bootstrap__SecretKey: ${BOOTSTRAP_SECRET:?Set BOOTSTRAP_SECRET in .env}
+      HomeworkFiles__StoragePath: ${FILE_STORAGE_PATH:-/app/App_Data/homework}
     depends_on:
       db:
         condition: service_healthy

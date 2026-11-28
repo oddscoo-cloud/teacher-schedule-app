@@ -51,6 +51,14 @@ public class AuthService : IAuthService
 
     public async Task<(bool success, string message)> RegisterStudentAsync(string email, string password, string firstName, string lastName)
     {
+        email = email?.Trim().ToLowerInvariant() ?? string.Empty;
+        firstName = firstName?.Trim() ?? string.Empty;
+        lastName = lastName?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(email) || email.Length > 255)
+            return (false, "A valid email is required");
+        if (string.IsNullOrWhiteSpace(firstName) || firstName.Length > 255 ||
+            string.IsNullOrWhiteSpace(lastName) || lastName.Length > 255)
+            return (false, "First name and last name are required");
         var existingUser = await _userRepository.GetByEmailAsync(email);
         if (existingUser != null)
             return (false, "Email already registered");
@@ -84,6 +92,14 @@ public class AuthService : IAuthService
 
     public async Task<(bool success, string message)> RegisterStandaloneTeacherAsync(string email, string password, string firstName, string lastName)
     {
+        email = email?.Trim().ToLowerInvariant() ?? string.Empty;
+        firstName = firstName?.Trim() ?? string.Empty;
+        lastName = lastName?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(email) || email.Length > 255)
+            return (false, "A valid email is required");
+        if (string.IsNullOrWhiteSpace(firstName) || firstName.Length > 255 ||
+            string.IsNullOrWhiteSpace(lastName) || lastName.Length > 255)
+            return (false, "First name and last name are required");
         var existingUser = await _userRepository.GetByEmailAsync(email);
         if (existingUser != null)
             return (false, "Email already registered");

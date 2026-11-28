@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { createCourse, deleteCourse, fetchCourses, updateCourse } from "../../api";
 import "./StudentManagement.css";
+import { useI18n } from "../../i18n";
 
 const emptyCourse = { name: "", description: "" };
 
 const SchoolCourses = () => {
+  const { t } = useI18n();
   const [courses, setCourses] = useState([]);
   const [course, setCourse] = useState(emptyCourse);
   const [editingId, setEditingId] = useState(null);
@@ -55,22 +57,22 @@ const SchoolCourses = () => {
 
   return (
     <main className="student-management">
-      <h1>Курсы школы</h1>
+      <h1>{t("schoolCourses")}</h1>
       {error && <p role="alert" className="student-error">{error}</p>}
-      {courses.length === 0 && !error && <p>Курсы пока не созданы.</p>}
+      {courses.length === 0 && !error && <p>{t("coursesNotCreated")}</p>}
       <ul>
         {courses.map((item) => (
           <li key={item.id}>
             <strong>{item.name}</strong>
             {item.description && <span> — {item.description}</span>}
-            <button type="button" onClick={() => edit(item)}>Изменить</button>
-            <button type="button" onClick={() => remove(item.id)}>Удалить</button>
+            <button type="button" onClick={() => edit(item)}>{t("edit")}</button>
+            <button type="button" onClick={() => remove(item.id)}>{t("delete")}</button>
           </li>
         ))}
       </ul>
       <form className="student-form" onSubmit={save}>
         <label>
-          Название *
+          {t("title")} *
           <input
             required
             maxLength="255"
@@ -79,13 +81,13 @@ const SchoolCourses = () => {
           />
         </label>
         <label>
-          Описание
+          {t("description")}
           <textarea
             value={course.description}
             onChange={(event) => setCourse({ ...course, description: event.target.value })}
           />
         </label>
-        <button type="submit">{editingId ? "Сохранить курс" : "Добавить курс"}</button>
+        <button type="submit">{editingId ? t("saveCourse") : t("addCourse")}</button>
         {editingId && (
           <button
             type="button"
@@ -94,7 +96,7 @@ const SchoolCourses = () => {
               setCourse(emptyCourse);
             }}
           >
-            Отмена
+            {t("cancelAction")}
           </button>
         )}
       </form>

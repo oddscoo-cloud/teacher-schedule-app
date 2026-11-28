@@ -147,4 +147,6 @@ export const updateLessonStatus = (id, status, reason) =>
 export const rescheduleLesson = (id, scheduledAt, reason) =>
   request(`/lessons/${id}/reschedule`, jsonRequest("POST", { scheduledAt, reason }));
 
+export const fetchDashboard = () => request("/dashboard/today");
+
 export default API_BASE_URL;

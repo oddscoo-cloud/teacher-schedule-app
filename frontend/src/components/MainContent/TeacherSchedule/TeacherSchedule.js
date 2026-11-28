@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
 import "./TeacherSchedule.css";
 import API_BASE_URL from "../../../api";
+import { useI18n } from "../../../i18n";
 
 const daysOfWeek = ["Пн", "Вт", "Ср", "Чт", "Пт"];
 
 const TeacherSchedule = () => {
+  const { t } = useI18n();
   const [teacher, setTeacher] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -19,7 +21,7 @@ const TeacherSchedule = () => {
           },
         });
 
-        if (!response.ok) throw new Error("Не удалось загрузить расписание.");
+        if (!response.ok) throw new Error(t("loadScheduleError"));
         const data = await response.json();
         if (active) {
           setTeacher(data);
@@ -36,16 +38,16 @@ const TeacherSchedule = () => {
     return () => {
       active = false;
     };
-  }, []);
+  }, [t]);
 
   if (loading) {
-    return <main className="schedule-page"><p className="schedule-message">Загружаем расписание…</p></main>;
+    return <main className="schedule-page"><p className="schedule-message">{t("loadingSchedule")}</p></main>;
   }
   if (error) {
     return <main className="schedule-page"><p className="schedule-message schedule-error" role="alert">{error}</p></main>;
   }
   if (!teacher) {
-    return <main className="schedule-page"><p className="schedule-message">Данные учителя не найдены.</p></main>;
+    return <main className="schedule-page"><p className="schedule-message">{t("teacherDataNotFound")}</p></main>;
   }
 
   const lessonsCount = (teacher.lessons || []).length;
@@ -54,28 +56,28 @@ const TeacherSchedule = () => {
     <main className="schedule-page">
       <header className="schedule-heading">
         <div>
-          <p className="schedule-eyebrow">Рабочая неделя</p>
-          <h1>Расписание</h1>
+          <p className="schedule-eyebrow">{t("workWeek")}</p>
+          <h1>{t("schedule")}</h1>
           <p className="schedule-subtitle">
-            {teacher.name} <span aria-hidden="true">·</span> {lessonsCount} {lessonsCount === 1 ? "урок" : "уроков"} на неделе
+            {teacher.name} <span aria-hidden="true">·</span> {lessonsCount} {t("lessonsThisWeek")}
           </p>
         </div>
       </header>
 
-      <section className="week-grid" aria-label="Расписание на неделю">
+      <section className="week-grid" aria-label={t("scheduleWeek")}>
         {daysOfWeek.map((day) => {
           const lessons = (teacher.lessons || [])
             .filter((lesson) => lesson.day === day)
             .sort((first, second) => first.start.localeCompare(second.start));
 
           return (
-            <section key={day} className="day-column" aria-label={`${day}, ${lessons.length} уроков`}>
+            <section key={day} className="day-column" aria-label={`${day}, ${lessons.length} ${t("lessonsThisWeek")}`}>
               <div className="day-heading">
-                <h2>{day}</h2>
+                <h2>{({Пн:t("monShort"),Вт:t("tueShort"),Ср:t("wedShort"),Чт:t("thuShort"),Пт:t("friShort")})[day]}</h2>
                 <span className="day-count">{lessons.length}</span>
               </div>
               {lessons.length === 0 ? (
-                <p className="empty-day">Свободный день</p>
+                <p className="empty-day">{t("freeDay")}</p>
               ) : (
                 <ul className="day-lessons">
                   {lessons.map((lesson) => (

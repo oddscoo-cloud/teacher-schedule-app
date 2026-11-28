@@ -12,6 +12,7 @@ import StudentForm from "./components/Students/StudentForm";
 import SchoolCourses from "./components/Students/SchoolCourses";
 import HomeworkPage from "./components/Homework/HomeworkPage";
 import CalendarPage from "./components/Calendar/CalendarPage";
+import DashboardPage from "./components/Dashboard/DashboardPage";
 
 function App() {
   return (
@@ -21,6 +22,14 @@ function App() {
         <Route path="/" element={<AboutUs />} />
         <Route path="/about" element={<AboutUs />} />
         <Route path="/login" element={<LoginForm />} />
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <DashboardPage />
+            </ProtectedRoute>
+          }
+        />
 
         <Route
           path="/admin"

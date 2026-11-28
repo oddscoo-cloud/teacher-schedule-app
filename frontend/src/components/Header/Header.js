@@ -2,15 +2,17 @@ import React from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { switchWorkspace as switchWorkspaceRequest } from "../../api";
 import "./HeaderStyles/HeaderStyle.css";
+import { useI18n } from "../../i18n";
 
 function Header() {
+  const { t } = useI18n();
   const location = useLocation();
   const navigate = useNavigate();
   const role = localStorage.getItem("role")?.toLowerCase();
   const isLoggedIn = Boolean(localStorage.getItem("token"));
   const isAdmin = role === "admin" || role === "schooladmin";
   const canManageSchedule = role === "admin" || role === "teacher";
-  const homePath = role === "admin" ? "/admin" : role === "teacher" ? "/teacher" : "/admin/school/students";
+  const homePath = isLoggedIn ? "/dashboard" : "/";
   const basePath = isAdmin ? "/admin/school/students" : "/teacher/students";
   const workspaces = JSON.parse(localStorage.getItem("workspaces") || "[]");
   const activeWorkspaceId = localStorage.getItem("activeWorkspaceId");
@@ -43,20 +45,20 @@ function Header() {
   return (
     <header className="app-header">
       <div className="app-header-inner">
-        <Link className="app-brand" to={isLoggedIn ? homePath : "/"} aria-label="На главную">
-          <span className="app-brand-mark" aria-hidden="true">У</span>
-          <span>Уроки<span className="app-brand-period">.</span></span>
+        <Link className="app-brand" to={isLoggedIn ? homePath : "/"} aria-label={t("home")}>
+          <span className="app-brand-mark" aria-hidden="true">{t("brandMark")}</span>
+          <span>{t("brand")}<span className="app-brand-period">.</span></span>
         </Link>
 
         {isLoggedIn ? (
-          <nav className="app-navigation" aria-label="Основная навигация">
+          <nav className="app-navigation" aria-label={t("mainNavigation")}>
             {canManageSchedule && (
               <NavLink
-                to={homePath}
+                to="/dashboard"
                 end
                 className={({ isActive }) => `app-nav-link${isActive ? " active" : ""}`}
               >
-                Расписание
+                {t("today")}
               </NavLink>
             )}
             {canManageSchedule && (
@@ -64,33 +66,33 @@ function Header() {
                 to={isAdmin ? "/admin/school/calendar" : "/teacher/calendar"}
                 className={({ isActive }) => `app-nav-link${isActive ? " active" : ""}`}
               >
-                Календарь
+                {t("calendar")}
               </NavLink>
             )}
             <NavLink
               to={basePath}
               className={({ isActive }) => `app-nav-link${isActive ? " active" : ""}`}
             >
-              Ученики
+              {t("students")}
             </NavLink>
             <NavLink
               to="/homework"
               className={({ isActive }) => `app-nav-link${isActive ? " active" : ""}`}
             >
-              Домашние задания
+              {t("homework")}
             </NavLink>
             {isAdmin && (
               <NavLink
                 to="/admin/school/courses"
                 className={({ isActive }) => `app-nav-link${isActive ? " active" : ""}`}
               >
-                Курсы
+                {t("courses")}
               </NavLink>
             )}
           </nav>
         ) : location.pathname !== "/login" ? (
           <Link className="app-header-action" to="/login">
-            Войти
+            {t("login")}
           </Link>
         ) : null}
 
@@ -98,18 +100,18 @@ function Header() {
           <>
             {canSwitchWorkspace && (
               <label className="app-workspace-switcher">
-                <span>Пространство</span>
+                <span>{t("workspace")}</span>
                 <select value={activeWorkspaceId || ""} onChange={switchWorkspace}>
                   {workspaces.map((workspace) => (
                     <option key={workspace.id} value={workspace.id}>
-                      {workspace.schoolName || (workspace.type === "Standalone" ? "Личное пространство" : `Школа ${workspace.schoolId || ""}`)}
+                      {workspace.schoolName || (workspace.type === "Standalone" ? t("personalWorkspace") : t("schoolWorkspace", { id: workspace.schoolId || "" }))}
                     </option>
                   ))}
                 </select>
               </label>
             )}
             <button className="app-header-action app-signout" type="button" onClick={signOut}>
-              Выйти
+              {t("logout")}
             </button>
           </>
         )}

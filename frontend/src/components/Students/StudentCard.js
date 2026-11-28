@@ -4,8 +4,10 @@ import { deleteStudent, fetchStudent } from "../../api";
 import StudentNotesList from "./StudentNotesList";
 import StudentFinancePanel from "./StudentFinancePanel";
 import "./StudentManagement.css";
+import { useI18n } from "../../i18n";
 
 const StudentCard = ({ admin = false }) => {
+  const { t, locale } = useI18n();
   const { id } = useParams();
   const [student, setStudent] = useState(null);
   const [error, setError] = useState("");
@@ -28,11 +30,11 @@ const StudentCard = ({ admin = false }) => {
   }, [id]);
 
   if (error) return <p role="alert" className="student-error">{error}</p>;
-  if (!student) return <p>Загрузка карточки...</p>;
+  if (!student) return <p>{t("loadingCard")}</p>;
 
   const basePath = admin ? "/admin/school/students" : "/teacher/students";
   const removeStudent = async () => {
-    if (!window.confirm("Удалить карточку ученика?")) return;
+    if (!window.confirm(t("confirmDeleteStudent"))) return;
     setDeleting(true);
     setError("");
     try {
@@ -47,32 +49,32 @@ const StudentCard = ({ admin = false }) => {
     <main className="student-management">
       <header className="student-page-header">
         <div>
-          <Link className="student-back-link" to={basePath}>← К списку учеников</Link>
+          <Link className="student-back-link" to={basePath}>← {t("backToStudents")}</Link>
           <h1>{[student.lastName, student.firstName, student.patronymic].filter(Boolean).join(" ")}</h1>
         </div>
         <div className="student-card-actions">
-          <Link className="student-primary-button" to={`${basePath}/${id}/edit`}>Редактировать</Link>
+          <Link className="student-primary-button" to={`${basePath}/${id}/edit`}>{t("edit")}</Link>
           <button type="button" className="student-danger-button" onClick={removeStudent} disabled={deleting}>
-            {deleting ? "Удаление..." : "Удалить"}
+            {deleting ? t("deleting") : t("delete")}
           </button>
         </div>
       </header>
       <dl className="student-details">
         <dt>Email</dt><dd>{student.email || "—"}</dd>
-        <dt>Телефон</dt><dd>{student.phoneNumber || "—"}</dd>
-        <dt>Дата рождения</dt>
-        <dd>{student.dateOfBirth ? new Date(student.dateOfBirth).toLocaleDateString() : "—"}</dd>
-        <dt>Статус</dt><dd>{student.status}</dd>
+        <dt>{t("phone")}</dt><dd>{student.phoneNumber || "—"}</dd>
+        <dt>{t("birthDate")}</dt>
+        <dd>{student.dateOfBirth ? new Date(student.dateOfBirth).toLocaleDateString(locale) : "—"}</dd>
+        <dt>{t("status")}</dt><dd>{({Active:t("active"),Pending:t("pending"),Disabled:t("disabled")} )[student.status]||student.status}</dd>
       </dl>
 
       <section className="student-info-section">
-        <h2>Курсы</h2>
+        <h2>{t("courses")}</h2>
         {student.courses.length ? (
           <ul>{student.courses.map((course) => <li key={course.id}>{course.name}</li>)}</ul>
-        ) : <p>Курсы не назначены.</p>}
+        ) : <p>{t("coursesNotAssigned")}</p>}
       </section>
       <section className="student-info-section">
-        <h2>Родители и опекуны</h2>
+        <h2>{t("parentsGuardians")}</h2>
         {student.contacts.length ? (
           <ul>
             {student.contacts.map((contact, index) => (
@@ -84,11 +86,11 @@ const StudentCard = ({ admin = false }) => {
               </li>
             ))}
           </ul>
-        ) : <p>Контакты не добавлены.</p>}
+        ) : <p>{t("contactsNotAdded")}</p>}
       </section>
       <section className="student-info-section">
-        <h2>История занятий</h2>
-        <p>История появится после подключения календаря занятий.</p>
+        <h2>{t("lessonHistory")}</h2>
+        <p>{t("lessonHistoryMessage")}</p>
       </section>
       <StudentFinancePanel studentId={Number(id)} />
       <StudentNotesList studentId={Number(id)} canEdit={!admin} />

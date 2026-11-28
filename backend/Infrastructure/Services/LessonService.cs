@@ -113,6 +113,10 @@ public sealed class LessonService
             return null;
 
         var now = _clock.GetUtcNow().UtcDateTime;
+        await EnsureNoOverlapAsync(
+            access.TeacherId!.Value,
+            scheduledAt.UtcDateTime,
+            scheduledAt.UtcDateTime.AddMinutes(durationMinutes));
         var lesson = new LessonEntity
         {
             TeacherId = access.TeacherId!.Value,
@@ -200,6 +204,11 @@ public sealed class LessonService
             if (courseAccess == null)
                 return null;
         }
+        await EnsureNoOverlapAsync(
+            lesson.TeacherId,
+            scheduledAt.UtcDateTime,
+            scheduledAt.UtcDateTime.AddMinutes(durationMinutes),
+            lesson.Id);
         lesson.Title = title.Trim();
         lesson.Description = Normalize(description);
         lesson.CourseId = courseId;
@@ -326,6 +335,11 @@ public sealed class LessonService
             throw new LessonConflictException("Only scheduled lessons can be rescheduled.");
 
         var now = _clock.GetUtcNow().UtcDateTime;
+        await EnsureNoOverlapAsync(
+            original.TeacherId,
+            scheduledAt.UtcDateTime,
+            scheduledAt.UtcDateTime.Add(original.Duration),
+            original.Id);
         var replacement = new LessonEntity
         {
             TeacherId = original.TeacherId,
@@ -371,6 +385,37 @@ public sealed class LessonService
             throw new LessonConflictException("This lesson has already been rescheduled.");
         }
         return await IncludeLessonData(_db.LessonEvents.Where(item => item.Id == replacement.Id)).SingleAsync();
+    }
+
+    private async Task EnsureNoOverlapAsync(
+        int teacherId,
+        DateTime startUtc,
+        DateTime endUtc,
+        int? excludedLessonId = null,
+        int? excludedSeriesId = null)
+    {
+        var candidates = await _db.LessonEvents
+            .AsNoTracking()
+            .Where(item =>
+                item.TeacherId == teacherId &&
+                item.Status == LessonStatus.Scheduled &&
+                (!excludedLessonId.HasValue || item.Id != excludedLessonId.Value) &&
+                (!excludedSeriesId.HasValue || item.SeriesId != excludedSeriesId.Value) &&
+                item.ScheduledAtUtc < endUtc &&
+                item.ScheduledAtUtc >= startUtc.AddHours(-24))
+            .Select(item => new
+            {
+                item.ScheduledAtUtc,
+                item.Duration
+            })
+            .ToListAsync();
+
+        if (candidates.Any(item =>
+            startUtc < item.ScheduledAtUtc.Add(item.Duration) &&
+            endUtc > item.ScheduledAtUtc))
+        {
+            throw new LessonConflictException("The lesson overlaps another scheduled lesson for this teacher.");
+        }
     }
 
     private async Task<StudentWorkspaceAccess?> ResolveWritableAccessAsync(
@@ -453,6 +498,11 @@ public sealed class LessonService
             if (existing.Contains(index))
                 continue;
             var utc = LocalToUtc(localDate.Add(series.StartTime), series.Timezone);
+            await EnsureNoOverlapAsync(
+                series.TeacherId,
+                utc,
+                utc.Add(series.Duration),
+                excludedSeriesId: series.Id);
             var now = _clock.GetUtcNow().UtcDateTime;
             _db.LessonEvents.Add(new LessonEntity
             {

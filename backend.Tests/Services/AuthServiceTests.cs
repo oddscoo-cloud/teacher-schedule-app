@@ -218,6 +218,19 @@ public class AuthServiceTests
     }
 
     [Fact]
+    public async Task RegisterStudentAsync_ShouldRejectWhitespaceNames()
+    {
+        var (success, message) = await _authService.RegisterStudentAsync(
+            "student@example.com",
+            "ValidPassword123!",
+            " ",
+            "");
+
+        Assert.False(success);
+        Assert.Contains("First name and last name", message);
+    }
+
+    [Fact]
     public async Task RegisterStudentAsync_ShouldReturnSuccess_ForValidInput()
     {
         // Arrange

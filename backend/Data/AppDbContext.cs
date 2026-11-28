@@ -342,7 +342,7 @@ namespace backend.Data
                 entity.HasOne(item => item.School)
                     .WithMany()
                     .HasForeignKey(item => item.SchoolId)
-                    .OnDelete(DeleteBehavior.SetNull);
+                    .OnDelete(DeleteBehavior.Restrict);
                 entity.HasOne(item => item.Course)
                     .WithMany()
                     .HasForeignKey(item => item.CourseId)

@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { createNote, deleteNote, fetchNotes, updateNote } from "../../api";
+import { useI18n } from "../../i18n";
 
 const emptyNote = { content: "", goals: "", progress: "" };
 
 const StudentNotesList = ({ studentId, canEdit = true }) => {
+  const { t, locale } = useI18n();
   const [notes, setNotes] = useState([]);
   const [draft, setDraft] = useState(emptyNote);
   const [editingId, setEditingId] = useState(null);
@@ -60,20 +62,20 @@ const StudentNotesList = ({ studentId, canEdit = true }) => {
 
   return (
     <section className="student-notes">
-      <h2>Личные заметки</h2>
+      <h2>{t("personalNotes")}</h2>
       {error && <p role="alert" className="student-error">{error}</p>}
-      {notes.length === 0 && !error && <p>Заметок пока нет.</p>}
+      {notes.length === 0 && !error && <p>{t("noNotes")}</p>}
       <ul>
         {notes.map((note) => (
           <li key={note.id} className="student-note">
             <p>{note.content}</p>
-            {note.goals && <p><strong>Цели:</strong> {note.goals}</p>}
-            {note.progress && <p><strong>Прогресс:</strong> {note.progress}</p>}
-            <small>{new Date(note.createdAt).toLocaleDateString()}</small>
+            {note.goals && <p><strong>{t("goals")}:</strong> {note.goals}</p>}
+            {note.progress && <p><strong>{t("progress")}:</strong> {note.progress}</p>}
+            <small>{new Date(note.createdAt).toLocaleDateString(locale)}</small>
             {canEdit && (
               <div>
-                <button type="button" onClick={() => editNote(note)}>Изменить</button>
-                <button type="button" onClick={() => removeNote(note.id)}>Удалить</button>
+                <button type="button" onClick={() => editNote(note)}>{t("edit")}</button>
+                <button type="button" onClick={() => removeNote(note.id)}>{t("delete")}</button>
               </div>
             )}
           </li>
@@ -82,7 +84,7 @@ const StudentNotesList = ({ studentId, canEdit = true }) => {
       {canEdit && (
         <form onSubmit={saveNote} className="student-note-form">
           <label>
-            Заметка *
+            {t("noteRequired")}
             <textarea
               required
               value={draft.content}
@@ -90,20 +92,20 @@ const StudentNotesList = ({ studentId, canEdit = true }) => {
             />
           </label>
           <label>
-            Цели
+            {t("goals")}
             <textarea
               value={draft.goals}
               onChange={(event) => setDraft({ ...draft, goals: event.target.value })}
             />
           </label>
           <label>
-            Прогресс
+            {t("progress")}
             <textarea
               value={draft.progress}
               onChange={(event) => setDraft({ ...draft, progress: event.target.value })}
             />
           </label>
-          <button type="submit">{editingId ? "Обновить заметку" : "Добавить заметку"}</button>
+          <button type="submit">{editingId ? t("updateNote") : t("addNote")}</button>
           {editingId && (
             <button
               type="button"
@@ -112,7 +114,7 @@ const StudentNotesList = ({ studentId, canEdit = true }) => {
                 setEditingId(null);
               }}
             >
-              Отмена
+              {t("cancelAction")}
             </button>
           )}
         </form>

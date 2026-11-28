@@ -5,9 +5,11 @@ using backend.Core.Interfaces.Repositories;
 using backend.Core.Interfaces.Services;
 using backend.Presentation.DTOs;
 using Microsoft.AspNetCore.Mvc;
+using System.ComponentModel.DataAnnotations;
 
 [ApiController]
 [Route("api/[controller]")]
+[Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("auth")]
 public class BootstrapController : ControllerBase
 {
     private readonly IConfiguration _configuration;
@@ -83,8 +85,12 @@ public class BootstrapController : ControllerBase
 
 public class CreateSchoolAdminRequestDto
 {
+    [Required, EmailAddress, StringLength(255)]
     public string AdminEmail { get; set; } = null!;
+    [Required, StringLength(255)]
     public string AdminPassword { get; set; } = null!;
+    [Required, StringLength(255)]
     public string SchoolName { get; set; } = null!;
+    [Required, StringLength(255)]
     public string BootstrapSecret { get; set; } = null!;
 }

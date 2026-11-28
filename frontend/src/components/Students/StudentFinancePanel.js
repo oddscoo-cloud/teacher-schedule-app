@@ -5,6 +5,7 @@ import {
   recordStudentPayment,
   setStudentPrice,
 } from "../../api";
+import { useI18n } from "../../i18n";
 
 const newIdempotencyKey = () =>
   window.crypto?.randomUUID?.() ||
@@ -14,6 +15,7 @@ const money = (amount) =>
   `${Number(amount).toFixed(2)} ${"₴"}`;
 
 const StudentFinancePanel = ({ studentId }) => {
+  const { t, locale } = useI18n();
   const [finance, setFinance] = useState(null);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -107,35 +109,26 @@ const StudentFinancePanel = ({ studentId }) => {
       [paymentId]: { ...current[paymentId], [field]: value },
     }));
 
-  if (!finance && !error) return <p>Загрузка финансов...</p>;
+  if (!finance && !error) return <p>{t("loadingFinance")}</p>;
 
   return (
     <section className="student-finance">
-      <h2>Оплаты и балансы</h2>
+      <h2>{t("paymentsBalances")}</h2>
       {error && <p role="alert" className="student-error">{error}</p>}
       {finance && (
         <>
           <dl className="finance-summary">
-            <dt>Стандартная стоимость</dt>
-            <dd>{finance.standardPrice == null ? "Не задана" : money(finance.standardPrice)}</dd>
-            <dt>Остаток оплаченных занятий</dt>
+            <dt>{t("standardPrice")}</dt>
+            <dd>{finance.standardPrice == null ? t("notSet") : money(finance.standardPrice)}</dd>
+            <dt>{t("paidLessonsBalance")}</dt>
             <dd>{finance.lessonBalance}</dd>
-            <dt>Денежный баланс (долг + / предоплата −)</dt>
+            <dt>{t("moneyBalanceDebt")}</dt>
             <dd>{money(finance.moneyBalance)}</dd>
           </dl>
-          {!finance.lessonChargesIntegrated && (
-            <p className="student-inline-warning">
-              Списания уроков пока не подключены: до появления модели календарного занятия
-              значения показывают только зарегистрированные оплаты. Тарифы и история
-              оплат сохраняются; баланс будет учитывать проведённые и поздно отменённые
-              уроки после интеграции календаря.
-            </p>
-          )}
-
           <form className="finance-form" onSubmit={savePrice}>
-            <h3>Изменить стандартную цену</h3>
+            <h3>{t("changeStandardPrice")}</h3>
             <label>
-              Цена занятия (UAH)
+              {t("lessonPrice")}
               <input
                 type="number"
                 min="0"
@@ -145,13 +138,13 @@ const StudentFinancePanel = ({ studentId }) => {
                 onChange={(event) => setPrice(event.target.value)}
               />
             </label>
-            <button type="submit" disabled={saving}>Сохранить тариф</button>
+            <button type="submit" disabled={saving}>{t("saveRate")}</button>
           </form>
 
           <form className="finance-form" onSubmit={savePayment}>
-            <h3>Зарегистрировать оплату</h3>
+            <h3>{t("registerPayment")}</h3>
             <label>
-              Сумма (UAH)
+              {t("amount")}
               <input
                 type="number"
                 min="0.01"
@@ -162,7 +155,7 @@ const StudentFinancePanel = ({ studentId }) => {
               />
             </label>
             <label>
-              Оплачено занятий
+              {t("paidLessons")}
               <input
                 type="number"
                 min="0"
@@ -173,7 +166,7 @@ const StudentFinancePanel = ({ studentId }) => {
               />
             </label>
             <label>
-              Дата оплаты
+              {t("paymentDate")}
               <input
                 type="date"
                 required
@@ -181,53 +174,53 @@ const StudentFinancePanel = ({ studentId }) => {
                 onChange={(event) => setPayment({ ...payment, paidAt: event.target.value })}
               />
             </label>
-            <button type="submit" disabled={saving}>Добавить оплату</button>
+            <button type="submit" disabled={saving}>{t("addPayment")}</button>
           </form>
 
-          <h3>История тарифов</h3>
+          <h3>{t("priceHistory")}</h3>
           {finance.priceHistory.length ? (
             <ul className="finance-history">
               {finance.priceHistory.map((entry) => (
                 <li key={entry.id}>
-                  {money(entry.amount)} — с {new Date(entry.effectiveFrom).toLocaleString()}
+                  {money(entry.amount)} — с {new Date(entry.effectiveFrom).toLocaleString(locale)}
                 </li>
               ))}
             </ul>
-          ) : <p>Тариф ещё не задан.</p>}
+          ) : <p>{t("rateNotSet")}</p>}
 
-          <h3>Начисления занятий</h3>
+          <h3>{t("lessonCharges")}</h3>
           {finance.charges?.length ? (
             <ul className="finance-history">
               {finance.charges.map((charge) => (
                 <li key={charge.id}>
-                  {charge.type === "LateCancellation" ? "Поздняя отмена" : "Проведено"} ·{" "}
-                  {new Date(charge.lessonStartsAt).toLocaleString()} · {money(charge.amount)}
+                  {charge.type === "LateCancellation" ? t("lateCancellation") : t("completed")} ·{" "}
+                  {new Date(charge.lessonStartsAt).toLocaleString(locale)} · {money(charge.amount)}
                 </li>
               ))}
             </ul>
-          ) : <p>Начислений занятий пока нет.</p>}
+          ) : <p>{t("noCharges")}</p>}
 
-          <h3>История оплат и корректировок</h3>
+          <h3>{t("paymentsHistory")}</h3>
           {finance.payments.length ? finance.payments.map((entry) => (
             <article className="finance-payment" key={entry.id}>
               <p>
-                {new Date(entry.paidAt).toLocaleDateString()} · {money(entry.amount)} ·
-                {" "}{entry.paidLessonCount} занятий
+                {new Date(entry.paidAt).toLocaleDateString(locale)} · {money(entry.amount)} ·
+                {" "}{entry.paidLessonCount} {t("lessonsWord")}
               </p>
               <p>
-                Итого после корректировок: {money(entry.netAmount)},{" "}
-                {entry.netPaidLessonCount} занятий
+                {t("afterAdjustments")}: {money(entry.netAmount)},{" "}
+                {entry.netPaidLessonCount} {t("paidLessons").toLowerCase()}
               </p>
               {entry.adjustments.map((adjustment) => (
                 <p className="finance-adjustment" key={adjustment.id}>
                   {adjustment.reason}: {money(adjustment.amountDelta)};{" "}
-                  {adjustment.paidLessonCountDelta} занятий
+                  {adjustment.paidLessonCountDelta} {t("lessonsWord")}
                 </p>
               ))}
               <form className="finance-form finance-adjustment-form" onSubmit={(event) => saveAdjustment(event, entry.id)}>
-                <strong>Добавить корректировку / возврат</strong>
+                <strong>{t("addAdjustment")}</strong>
                 <label>
-                  Изменение суммы (UAH)
+                  {t("amountDelta")}
                   <input
                     type="number"
                     step="0.01"
@@ -236,7 +229,7 @@ const StudentFinancePanel = ({ studentId }) => {
                   />
                 </label>
                 <label>
-                  Изменение числа занятий
+                  {t("lessonsDelta")}
                   <input
                     type="number"
                     step="1"
@@ -245,7 +238,7 @@ const StudentFinancePanel = ({ studentId }) => {
                   />
                 </label>
                 <label>
-                  Причина
+                  {t("reason")}
                   <input
                     required
                     maxLength="500"
@@ -253,10 +246,10 @@ const StudentFinancePanel = ({ studentId }) => {
                     onChange={(event) => updateAdjustment(entry.id, "reason", event.target.value)}
                   />
                 </label>
-                <button type="submit" disabled={saving}>Сохранить корректировку</button>
+                <button type="submit" disabled={saving}>{t("saveAdjustment")}</button>
               </form>
             </article>
-          )) : <p>Оплат ещё нет.</p>}
+          )) : <p>{t("noPayments")}</p>}
         </>
       )}
     </section>

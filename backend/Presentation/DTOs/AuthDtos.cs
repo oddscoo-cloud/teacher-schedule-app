@@ -1,8 +1,12 @@
 namespace backend.Presentation.DTOs;
 
+using System.ComponentModel.DataAnnotations;
+
 public class LoginRequestDto
 {
+    [Required, EmailAddress, StringLength(255)]
     public string Email { get; set; } = null!;
+    [Required, StringLength(255)]
     public string Password { get; set; } = null!;
 }
 
@@ -34,9 +38,13 @@ public class WorkspaceDto
 
 public class RegisterRequestDto
 {
+    [Required, EmailAddress, StringLength(255)]
     public string Email { get; set; } = null!;
+    [Required, StringLength(255)]
     public string Password { get; set; } = null!;
+    [Required, StringLength(255)]
     public string FirstName { get; set; } = null!;
+    [Required, StringLength(255)]
     public string LastName { get; set; } = null!;
     public string UserType { get; set; } = null!; // "student" или "standalone-teacher"
 }

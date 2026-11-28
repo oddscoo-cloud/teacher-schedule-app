@@ -982,7 +982,7 @@ namespace backend.Migrations
                     b.HasOne("backend.Core.Entities.SchoolEntity", "School")
                         .WithMany()
                         .HasForeignKey("SchoolId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("backend.Core.Entities.StudentEntity", "Student")
                         .WithMany()

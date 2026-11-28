@@ -5,9 +5,11 @@ using backend.Infrastructure.Repositories;
 using backend.Infrastructure.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,12 +20,24 @@ builder.Services.Configure<FormOptions>(options =>
 {
     options.MultipartBodyLengthLimit = 30_000_000;
 });
+builder.Services.Configure<DashboardOptions>(
+    builder.Configuration.GetSection(DashboardOptions.SectionName));
 builder.Services.Configure<HomeworkFileStorageOptions>(
     builder.Configuration.GetSection("HomeworkFiles"));
 builder.Services.PostConfigure<HomeworkFileStorageOptions>(options =>
 {
     if (string.IsNullOrWhiteSpace(options.StoragePath))
         options.StoragePath = Path.Combine(builder.Environment.ContentRootPath, "App_Data", "homework");
+});
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.AddFixedWindowLimiter("auth", limiter =>
+    {
+        limiter.PermitLimit = 20;
+        limiter.Window = TimeSpan.FromMinutes(1);
+        limiter.QueueLimit = 0;
+    });
 });
 
 // Configure JWT
@@ -88,12 +102,23 @@ builder.Services.AddScoped<ICourseService, CourseService>();
 builder.Services.AddScoped<IStudentAssignmentService, StudentAssignmentService>();
 builder.Services.AddScoped<IStudentNoteService, StudentNoteService>();
 builder.Services.AddScoped<IHomeworkService, HomeworkService>();
+builder.Services.AddScoped<DashboardService>();
 builder.Services.AddSingleton<IHomeworkFileStorage, HomeworkFileStorage>();
 
 var app = builder.Build();
 
+app.UseCors("AllowLocalhost");
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.Use(async (context, next) =>
+{
+    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    context.Response.Headers["X-Frame-Options"] = "DENY";
+    context.Response.Headers["Referrer-Policy"] = "no-referrer";
+    await next();
+});
 
 if (app.Environment.IsDevelopment())
 {
@@ -101,7 +126,6 @@ if (app.Environment.IsDevelopment())
     // app.UseSwaggerUI();
 }
 
-app.UseCors("AllowLocalhost");
 app.MapControllers();
 
 // Run migrations

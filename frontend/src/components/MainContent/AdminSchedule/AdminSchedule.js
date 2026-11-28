@@ -1,10 +1,12 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import "../AdminSchedule/Styles/AdminSchedule.css";
 import API_BASE_URL from "../../../api";
+import { useI18n } from "../../../i18n";
 
 const daysOfWeek = ["Пн", "Вт", "Ср", "Чт", "Пт"];
 
 const AdminSchedule = () => {
+  const { t } = useI18n();
   const [teacherData, setTeacherData] = useState([]);
   const [selectedTeacherId, setSelectedTeacherId] = useState(null);
   const [showForm, setShowForm] = useState(false);
@@ -18,14 +20,14 @@ const AdminSchedule = () => {
     lessonName: "",
   });
 
-  const fetchTeachers = async () => {
+  const fetchTeachers = useCallback(async () => {
     try {
       const res = await fetch(`${API_BASE_URL}/teachers`, {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token") || ""}`,
         },
       });
-      if (!res.ok) throw new Error("Не удалось загрузить список учителей.");
+      if (!res.ok) throw new Error(t("loadTeachersError"));
       const data = await res.json();
       setTeacherData(data);
       setSelectedTeacherId((currentId) => currentId || data[0]?.id || null);
@@ -35,11 +37,11 @@ const AdminSchedule = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [t]);
 
   useEffect(() => {
     fetchTeachers();
-  }, []);
+  }, [fetchTeachers]);
 
   const selectedTeacher = teacherData.find(
     (t) => t.id === Number(selectedTeacherId)
@@ -49,14 +51,14 @@ const AdminSchedule = () => {
     if (!selectedTeacherId) return;
 
     if (!form.lessonName || !form.start || !form.end) {
-      setError("Заполните предмет и время начала и окончания.");
+      setError(t("fillLessonFields"));
       return;
     }
 
     // Валідація формату часу
     const timeRegex = /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/;
     if (!timeRegex.test(form.start) || !timeRegex.test(form.end)) {
-      setError("Укажите время в формате ЧЧ:ММ, например 09:00.");
+      setError(t("invalidTime"));
       return;
     }
 
@@ -67,7 +69,7 @@ const AdminSchedule = () => {
     const endTotalMin = endHour * 60 + endMin;
 
     if (startTotalMin >= endTotalMin) {
-      setError("Время начала должно быть раньше времени окончания.");
+      setError(t("startBeforeEnd"));
       return;
     }
 
@@ -89,7 +91,7 @@ const AdminSchedule = () => {
     });
 
     if (hasConflict) {
-      setError("Это время пересекается с другим уроком в выбранный день.");
+      setError(t("lessonConflict"));
       return;
     }
 
@@ -111,7 +113,7 @@ const AdminSchedule = () => {
           }),
         },
       );
-      if (!response.ok) throw new Error("Не удалось добавить урок. Проверьте данные и попробуйте ещё раз.");
+      if (!response.ok) throw new Error(t("addLessonError"));
 
       await fetchTeachers();
       setForm({
@@ -136,7 +138,7 @@ const AdminSchedule = () => {
           },
         }
       );
-      if (!response.ok) throw new Error("Не удалось удалить урок. Попробуйте ещё раз.");
+      if (!response.ok) throw new Error(t("deleteLessonError"));
 
       await fetchTeachers();
     } catch (requestError) {
@@ -148,7 +150,7 @@ const AdminSchedule = () => {
     
     <main className="admin-container">
       <div className="sidebar">
-        <h3>Учителя</h3>
+        <h3>{t("teachers")}</h3>
         <ul>
           {teacherData.map((t) => (
             <li
@@ -168,24 +170,24 @@ const AdminSchedule = () => {
       </div>
 
       <div className="content">
-        {loading && <p className="admin-message">Загружаем расписание…</p>}
+        {loading && <p className="admin-message">{t("loadingSchedule")}</p>}
         {error && <p className="admin-message admin-error" role="alert">{error}</p>}
         {selectedTeacher ? (
           <>
             <header className="admin-heading">
               <div>
-                <h1>Расписание</h1>
+                <h1>{t("schedule")}</h1>
                 <p>{selectedTeacher.name}</p>
               </div>
               <button className="toggle-form-button" onClick={() => setShowForm(!showForm)}>
-                {showForm ? "Закрыть форму" : "Добавить урок"}
+                {showForm ? t("closeForm") : t("addLesson")}
               </button>
             </header>
 
             {showForm && (
               <div className="lesson-form">
                 <label>
-                  День
+                  {t("dayLabel")}
                   <select
                     value={form.day}
                     onChange={(e) => setForm({ ...form, day: e.target.value })}
@@ -194,7 +196,7 @@ const AdminSchedule = () => {
                   </select>
                 </label>
                 <label>
-                  Начало
+                  {t("start")}
                   <input
                     type="time"
                     value={form.start}
@@ -202,7 +204,7 @@ const AdminSchedule = () => {
                   />
                 </label>
                 <label>
-                  Окончание
+                  {t("end")}
                   <input
                     type="time"
                     value={form.end}
@@ -210,13 +212,13 @@ const AdminSchedule = () => {
                   />
                 </label>
                 <label>
-                  Предмет
+                  {t("subject")}
                   <input
                     value={form.lessonName}
                     onChange={(e) => setForm({ ...form, lessonName: e.target.value })}
                   />
                 </label>
-                <button type="button" onClick={addLesson}>Сохранить</button>
+                <button type="button" onClick={addLesson}>{t("save")}</button>
               </div>
             )}
             <div className="week-grid">
@@ -230,13 +232,13 @@ const AdminSchedule = () => {
                     <h3>{day}</h3>
 
                     {lessons.length === 0 ? (
-                      <p className="empty">Нет уроков</p>
+                      <p className="empty">{t("noLessons")}</p>
                     ) : (
                       lessons.map((l) => (
                         <div key={l.id} className="lesson-card">
                           <strong>{l.lessonName}</strong>
                           <span>{l.start}–{l.end}</span>
-                          <button type="button" aria-label={`Удалить урок ${l.lessonName}`} onClick={() => deleteLesson(l.id)}>×</button>
+                          <button type="button" aria-label={`${t("delete")} ${l.lessonName}`} onClick={() => deleteLesson(l.id)}>×</button>
                         </div>
                       ))
                     )}
@@ -246,7 +248,7 @@ const AdminSchedule = () => {
             </div>
           </>
         ) : (
-          !loading && !error && <p className="admin-message">Учителей пока нет.</p>
+          !loading && !error && <p className="admin-message">{t("noTeachers")}</p>
         )}
       </div>
     </main>

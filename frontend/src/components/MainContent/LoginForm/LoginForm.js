@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import "./LoginFormStyle.css";
 import { useNavigate } from "react-router-dom";
 import API_BASE_URL from "../../../api";
+import { SUPPORTED_LANGUAGES, useI18n } from "../../../i18n";
 
 const LoginForm = ({ onLogin }) => {
   const [email, setEmail] = useState("");
@@ -13,6 +14,7 @@ const LoginForm = ({ onLogin }) => {
   const [isRegistering, setIsRegistering] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const navigate = useNavigate();
+  const { t, language, setLanguage } = useI18n();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -37,8 +39,8 @@ const LoginForm = ({ onLogin }) => {
         const response = await res.json().catch(() => null);
         setError(response?.message || (
           isRegistering
-            ? "Не удалось создать аккаунт. Проверьте данные и попробуйте ещё раз."
-            : "Неверный email или пароль."
+            ? t("registerError")
+            : t("loginError")
         ));
         return;
       }
@@ -47,18 +49,18 @@ const LoginForm = ({ onLogin }) => {
       if (isRegistering) {
         setIsRegistering(false);
         setPassword("");
-        setSuccess("Аккаунт преподавателя создан. Теперь войдите с указанными email и паролем.");
+        setSuccess(t("registerSuccess"));
         return;
       }
 
       const normalizedRole = data.user?.role?.toLowerCase();
       const destination = {
-        admin: "/admin",
-        teacher: "/teacher",
-        schooladmin: "/admin/school/students",
+        admin: "/dashboard",
+        teacher: "/dashboard",
+        schooladmin: "/dashboard",
       }[normalizedRole];
       if (!destination) {
-        setError("Для этой учётной записи не настроен доступ.");
+        setError(t("accessError"));
         return;
       }
 
@@ -72,7 +74,7 @@ const LoginForm = ({ onLogin }) => {
       navigate(destination);
 
     } catch (err) {
-      setError("Не удалось подключиться к серверу. Попробуйте ещё раз.");
+      setError(t("serverError"));
       console.error(err);
     } finally {
       setSubmitting(false);
@@ -82,17 +84,23 @@ const LoginForm = ({ onLogin }) => {
   return (
     <main className="login-page">
       <section className="login-panel">
-        <p className="login-eyebrow">Рабочее пространство школы</p>
-        <h1>{isRegistering ? "Создать аккаунт" : "С возвращением"}</h1>
+        <label className="login-language">
+          <span>{t("language")}</span>
+          <select aria-label={t("language")} value={language} onChange={(event) => setLanguage(event.target.value)}>
+            {SUPPORTED_LANGUAGES.map((item) => <option key={item.code} value={item.code}>{item.label}</option>)}
+          </select>
+        </label>
+        <p className="login-eyebrow">{t("schoolWorkspaceTitle")}</p>
+        <h1>{isRegistering ? t("registration") : t("welcome")}</h1>
         <p className="login-description">
           {isRegistering
-            ? "Зарегистрируйтесь как преподаватель, чтобы создать личное рабочее пространство."
-            : "Войдите, чтобы открыть расписание и список учеников."}
+            ? t("registerDescription")
+            : t("loginDescription")}
         </p>
         <form onSubmit={handleSubmit} className="login-form">
           {isRegistering && (
             <>
-              <label htmlFor="register-first-name">Имя</label>
+              <label htmlFor="register-first-name">{t("firstName")}</label>
               <input
                 id="register-first-name"
                 autoComplete="given-name"
@@ -101,7 +109,7 @@ const LoginForm = ({ onLogin }) => {
                 value={firstName}
                 onChange={(event) => setFirstName(event.target.value)}
               />
-              <label htmlFor="register-last-name">Фамилия</label>
+              <label htmlFor="register-last-name">{t("lastName")}</label>
               <input
                 id="register-last-name"
                 autoComplete="family-name"
@@ -122,7 +130,7 @@ const LoginForm = ({ onLogin }) => {
             onChange={(event) => setEmail(event.target.value)}
           />
 
-          <label htmlFor="login-password">Пароль</label>
+          <label htmlFor="login-password">{t("password")}</label>
           <input
             id="login-password"
             type="password"
@@ -135,15 +143,15 @@ const LoginForm = ({ onLogin }) => {
 
           <button type="submit" className="login-button" disabled={submitting}>
             {submitting
-              ? (isRegistering ? "Создаём аккаунт…" : "Входим…")
-              : (isRegistering ? "Зарегистрироваться" : "Войти")}
+              ? (isRegistering ? t("registering") : t("loggingIn"))
+              : (isRegistering ? t("register") : t("login"))}
           </button>
 
           {error && <p className="login-error" role="alert">{error}</p>}
           {success && <p className="login-success" role="status">{success}</p>}
         </form>
         <p className="login-switch">
-          {isRegistering ? "Уже есть аккаунт?" : "Нет аккаунта?"}{" "}
+          {isRegistering ? t("haveAccount") : t("noAccount")}{" "}
           <button
             type="button"
             onClick={() => {
@@ -152,7 +160,7 @@ const LoginForm = ({ onLogin }) => {
               setSuccess("");
             }}
           >
-            {isRegistering ? "Войти" : "Зарегистрироваться"}
+            {isRegistering ? t("login") : t("register")}
           </button>
         </p>
       </section>

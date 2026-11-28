@@ -9,12 +9,14 @@ import {
   submitHomework,
 } from "../../api";
 import "./HomeworkPage.css";
+import { useI18n } from "../../i18n";
 
 const role = localStorage.getItem("role")?.toLowerCase();
 const isTeacher = role === "teacher";
 const canReview = isTeacher || ["admin", "schooladmin"].includes(role);
 
 function HomeworkPage() {
+  const { t, locale } = useI18n();
   const [homeworks, setHomeworks] = useState([]);
   const [students, setStudents] = useState([]);
   const [courses, setCourses] = useState([]);
@@ -115,9 +117,9 @@ function HomeworkPage() {
     <main className="homework-page">
       <header className="homework-page-heading">
         <div>
-          <p className="homework-eyebrow">Учебный процесс</p>
-          <h1>{isTeacher ? "Домашние задания" : "Мои домашние задания"}</h1>
-          <p>Задания, ответы и результаты проверки в одном месте.</p>
+          <p className="homework-eyebrow">{t("process")}</p>
+          <h1>{isTeacher ? t("homework") : t("myHomework")}</h1>
+          <p>{t("assignmentDescription")}</p>
         </div>
       </header>
 
@@ -125,12 +127,12 @@ function HomeworkPage() {
 
       {isTeacher && (
         <section className="homework-panel">
-          <h2>Новое задание</h2>
+          <h2>{t("newAssignment")}</h2>
           <form className="homework-create-form" onSubmit={submitForm}>
             <label>
-              Ученик
+              {t("student")}
               <select required value={studentId} onChange={(event) => setStudentId(event.target.value)}>
-                <option value="">Выберите ученика</option>
+                <option value=""> {t("chooseStudent")}</option>
                 {studentOptions.map((student) => (
                   <option key={student.id} value={student.id}>
                     {student.firstName} {student.lastName}
@@ -139,37 +141,37 @@ function HomeworkPage() {
               </select>
             </label>
             <label>
-              Курс
+              {t("course")}
               <select value={courseId} onChange={(event) => setCourseId(event.target.value)}>
-                <option value="">Без курса</option>
+                <option value=""> {t("withoutCourse")}</option>
                 {courses.map((course) => (
                   <option key={course.id} value={course.id}>{course.name}</option>
                 ))}
               </select>
             </label>
             <label className="homework-form-wide">
-              Название
+              {t("title")}
               <input required maxLength={255} value={title} onChange={(event) => setTitle(event.target.value)} />
             </label>
             <label className="homework-form-wide">
-              Инструкция
+              {t("instruction")}
               <textarea maxLength={4000} rows="3" value={instructions} onChange={(event) => setInstructions(event.target.value)} />
             </label>
             <label>
-              Срок сдачи
+              {t("due")}
               <input type="datetime-local" value={dueAt} onChange={(event) => setDueAt(event.target.value)} />
             </label>
-            <button type="submit" disabled={busy || !studentId}>Создать задание</button>
+            <button type="submit" disabled={busy || !studentId}>{t("createAssignment")}</button>
           </form>
         </section>
       )}
 
       {canReview && (
-        <section className="homework-filters" aria-label="Фильтры заданий">
+        <section className="homework-filters" aria-label={t("assignmentFilters")}>
           <label>
-            Ученик
+            {t("student")}
             <select value={studentFilter} onChange={(event) => setStudentFilter(event.target.value)}>
-              <option value="">Все ученики</option>
+              <option value=""> {t("allStudents")}</option>
               {studentOptions.map((student) => (
                 <option key={student.id} value={student.id}>
                   {student.firstName} {student.lastName}
@@ -178,9 +180,9 @@ function HomeworkPage() {
             </select>
           </label>
           <label>
-            Курс
+            {t("course")}
             <select value={courseFilter} onChange={(event) => setCourseFilter(event.target.value)}>
-              <option value="">Все курсы</option>
+              <option value=""> {t("allCourses")}</option>
               {courses.map((course) => (
                 <option key={course.id} value={course.id}>{course.name}</option>
               ))}
@@ -190,11 +192,11 @@ function HomeworkPage() {
       )}
 
       {loading ? (
-        <p className="homework-empty">Загружаем задания…</p>
+        <p className="homework-empty">{t("loadingHomework")}</p>
       ) : homeworks.length === 0 ? (
-        <p className="homework-empty">Пока нет домашних заданий.</p>
+        <p className="homework-empty">{t("noHomework")}</p>
       ) : (
-        <section className="homework-list" aria-label="Домашние задания">
+        <section className="homework-list" aria-label={t("homework")}>
           {homeworks.map((homework) => {
             const latest = homework.submissions?.[homework.submissions.length - 1];
             const canResubmit = !latest || latest.grade !== null;
@@ -206,17 +208,17 @@ function HomeworkPage() {
                     <p>{isTeacher ? homework.studentName : homework.teacherName}{homework.courseName ? ` · ${homework.courseName}` : ""}</p>
                   </div>
                   <span className={`homework-status${latest?.grade !== null && latest ? " graded" : ""}`}>
-                    {!latest ? "Ожидает ответа" : latest.grade === null ? "На проверке" : `Оценка: ${latest.grade}/100`}
+                    {!latest ? t("awaitingAnswer") : latest.grade === null ? t("underReview") : t("gradeOutOf",{grade:latest.grade})}
                   </span>
                 </div>
                 {homework.instructions && <p className="homework-instructions">{homework.instructions}</p>}
-                {homework.dueAt && <p className="homework-due">Срок: {new Date(homework.dueAt).toLocaleString()}</p>}
+                {homework.dueAt && <p className="homework-due">{t("due")}: {new Date(homework.dueAt).toLocaleString(locale)}</p>}
 
                 {homework.submissions?.map((submission) => (
                   <div className="homework-submission" key={submission.id}>
                     <div className="homework-submission-heading">
-                      <strong>Ответ #{submission.attemptNumber}</strong>
-                      <span>{new Date(submission.submittedAt).toLocaleString()}</span>
+                      <strong>{t("answer",{number:submission.attemptNumber})}</strong>
+                      <span>{new Date(submission.submittedAt).toLocaleString(locale)}</span>
                     </div>
                     {submission.text && <p>{submission.text}</p>}
                     {submission.links.map((link) => (
@@ -229,7 +231,7 @@ function HomeworkPage() {
                         key={attachment.id}
                         onClick={() => handleDownload(attachment)}
                       >
-                        Скачать: {attachment.displayName}
+                        {t("download",{name:attachment.displayName})}
                       </button>
                     ))}
                     {canReview && submission.grade === null && (
@@ -241,10 +243,10 @@ function HomeworkPage() {
                         }}
                       >
                         <label>
-                          Оценка 0–100
+                          {t("score")}
                           <input name="grade" type="number" min="0" max="100" required />
                         </label>
-                        <button type="submit" disabled={busy}>Сохранить оценку</button>
+                        <button type="submit" disabled={busy}>{t("saveGrade")}</button>
                       </form>
                     )}
                   </div>
@@ -280,6 +282,7 @@ function HomeworkPage() {
 }
 
 function SubmissionForm({ homeworkId, disabled, onSubmit }) {
+  const { t } = useI18n();
   const [text, setText] = useState("");
   const [links, setLinks] = useState("");
   const [files, setFiles] = useState([]);
@@ -301,18 +304,18 @@ function SubmissionForm({ homeworkId, disabled, onSubmit }) {
   return (
     <form className="homework-submission-form" onSubmit={handleSubmit}>
       <label>
-        Текст ответа
+        {t("answerText")}
         <textarea maxLength={8000} rows="3" value={text} onChange={(event) => setText(event.target.value)} />
       </label>
       <label>
-        Ссылки (по одной на строку)
+        {t("linksOnePerLine")}
         <textarea rows="2" value={links} onChange={(event) => setLinks(event.target.value)} />
       </label>
       <label>
-        Фото (JPEG или PNG, до 5 МБ каждое)
+        {t("photos")}
         <input type="file" accept="image/jpeg,image/png" multiple onChange={(event) => setFiles(event.target.files)} />
       </label>
-      <button type="submit" disabled={disabled}>Отправить ответ</button>
+      <button type="submit" disabled={disabled}>{t("sendAnswer")}</button>
     </form>
   );
 }
