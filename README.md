@@ -9,19 +9,22 @@ MVP-платформа для расписания и работы препод�
 
 ```powershell
 Copy-Item .env.example .env
-docker compose up --build --detach
+# Задайте свои POSTGRES_PASSWORD, JWT_SIGNING_KEY и BOOTSTRAP_SECRET в .env
+docker compose up --build --detach --wait
 docker compose ps
 docker compose logs -f backend
 ```
+
+PostgreSQL 17 хранит данные в отдельном томе. Для существующей установки сначала выполните [перенос из SQL Server](tools/import_sqlserver/README.md).
 
 Сервисы:
 
 - Frontend: http://localhost:3000
 - Backend: http://localhost:5101
-- SQL Server: порт `1433`
+- PostgreSQL: `127.0.0.1:5432`, база и пользователь `teacher_schedule`
 
 Для остановки выполните `docker compose down`. Команда сохраняет volumes
-`sql_data` и `homework_files`. Для полной очистки тестовой БД используйте
+`postgres_data` и `homework_files`. Для полной очистки тестовой БД используйте
 только на изолированной тестовой копии:
 
 ```powershell
@@ -59,7 +62,7 @@ Standalone-преподаватель самостоятельно регист�
 
 ## Проверка задачи 7
 
-Из корня отдельной тестовой копии с заполненным `.env` и работающим стеком выполните команды ниже. Используются Bash, Python 3 и Node.js 22+. Скрипты создают тестовые учётные записи, задания и две отдельные БД. Проверка сохранности входит под учётной записью ученика после пересоздания сервисов и сверяет оценку и контрольную сумму PNG.
+Из корня отдельной тестовой копии с заполненным `.env` и работающим стеком выполните команды ниже. Используются Bash, Python 3 и Node.js 22+. Скрипты создают тестовые учётные записи, задания и отдельную БД. Проверка сохранности входит под учётной записью ученика после пересоздания сервисов и сверяет оценку и контрольную сумму PNG.
 
 ```bash
 bash verification/migrations.sh
@@ -110,12 +113,12 @@ node --env-file=.env verification/persistence.mjs
 
 ## Переменные окружения
 
-- `MSSQL_SA_PASSWORD` — пароль SQL Server для локальной среды.
+- `POSTGRES_PASSWORD` — пароль PostgreSQL для локальной среды.
 - `JWT_SIGNING_KEY` — ключ подписи JWT.
 - `BOOTSTRAP_SECRET` — закрытый bootstrap-секрет администратора.
 - `FILE_STORAGE_PATH` — каталог файлов домашних заданий.
-- `REACT_APP_API_URL` — URL backend API для frontend-сборки.
-- `ConnectionStrings__DefaultConnection` — строка подключения SQL Server.
+- `REACT_APP_API_URL` — адрес API для frontend-сборки. По умолчанию Nginx проксирует `/api` в backend.
+- `ConnectionStrings__DefaultConnection` — строка подключения PostgreSQL.
 
 Не публикуйте `.env` и не используйте демонстрационные секреты в production.
 
@@ -132,7 +135,7 @@ node --env-file=.env verification/persistence.mjs
 
 - `dockerDesktopLinuxEngine` недоступен: запустите Docker Desktop и дождитесь
   состояния Engine running.
-- Порт занят: проверьте `1433`, `5101`, `3000`.
+- Порт занят: проверьте `5432`, `5101`, `3000`.
 - Миграции не применились: проверьте SQL healthcheck и логи
   `docker compose logs db backend`.
 - Файлы не сохраняются: проверьте volume `homework_files` и право записи в

@@ -64,7 +64,8 @@ public sealed class HomeworkController : ControllerBase
             CourseId = request.CourseId,
             Title = request.Title.Trim(),
             Instructions = string.IsNullOrWhiteSpace(request.Instructions) ? null : request.Instructions.Trim(),
-            DueAt = request.DueAt
+            DueAt = request.DueAt is { } due ? (due.Kind == DateTimeKind.Unspecified
+                ? DateTime.SpecifyKind(due, DateTimeKind.Utc) : due.ToUniversalTime()) : null
         });
         return created == null
             ? Forbid()
