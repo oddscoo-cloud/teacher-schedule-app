@@ -56,12 +56,15 @@ public class SchoolAdminController : ControllerBase
             _teacherRepository,
             _authService);
 
-        var (success, message) = await useCase.ExecuteAsync(request.Email, schoolId.Value);
+        var code = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(24));
+        var email = request.Email.Trim().ToLowerInvariant();
+        var (success, message) = await useCase.ExecuteAsync(email, schoolId.Value, code);
 
         if (!success)
             return BadRequest(new { success = false, message });
 
-        return Ok(new { success = true, message });
+        var invited = await _userRepository.GetByEmailAsync(email);
+        return Ok(new { success = true, message, invitationCode = invited?.Status == Core.Entities.AccountStatus.Pending ? code : null });
     }
 
     [HttpPost("confirm-student")]

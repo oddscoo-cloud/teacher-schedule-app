@@ -39,6 +39,7 @@ public class TeacherRepository : ITeacherRepository
     {
         return await _context.TeacherEntities
             .Include(t => t.StudentAssignments)
+            .Include(t => t.User)
             .Where(t => t.SchoolId == schoolId)
             .ToListAsync();
     }

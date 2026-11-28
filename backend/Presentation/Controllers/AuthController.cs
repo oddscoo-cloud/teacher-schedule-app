@@ -7,6 +7,7 @@ using backend.Presentation.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
+using Microsoft.EntityFrameworkCore;
 
 [ApiController]
 [Route("api/[controller]")]
@@ -28,6 +29,34 @@ public class AuthController : ControllerBase
         _workspaceService = workspaceService;
         _configuration = configuration;
         _userRepository = userRepository;
+    }
+
+    [HttpPost("accept-teacher-invitation")]
+    public async Task<IActionResult> AcceptTeacherInvitation(AcceptTeacherInvitationDto request,
+        [FromServices] backend.Data.AppDbContext db)
+    {
+        if (request.Password.Length < 6 || string.IsNullOrWhiteSpace(request.FirstName) || string.IsNullOrWhiteSpace(request.LastName))
+            return BadRequest(new { message = "A name and a password of at least six characters are required." });
+
+        var email = request.Email.Trim().ToLowerInvariant();
+        var pending = db.UserEntities.Where(u => u.Email == email && u.Role == UserRole.Teacher && u.Status == AccountStatus.Pending);
+        var account = await pending.AsNoTracking().SingleOrDefaultAsync();
+        if (account == null || !_authService.VerifyPassword(request.InvitationCode, account.PasswordHash))
+            return BadRequest(new { message = "Invalid invitation." });
+
+        var hash = _authService.HashPassword(request.Password);
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        var consumed = await pending.Where(u => u.Id == account.Id && u.PasswordHash == account.PasswordHash)
+            .ExecuteUpdateAsync(update => update.SetProperty(u => u.PasswordHash, hash)
+                .SetProperty(u => u.Status, AccountStatus.Active));
+        if (consumed != 1)
+            return BadRequest(new { message = "Invalid invitation." });
+
+        await db.TeacherEntities.Where(t => t.UserId == account.Id)
+            .ExecuteUpdateAsync(update => update.SetProperty(t => t.FirstName, request.FirstName.Trim())
+                .SetProperty(t => t.LastName, request.LastName.Trim()));
+        await transaction.CommitAsync();
+        return NoContent();
     }
 
     [HttpPost("login")]
@@ -83,7 +112,7 @@ public class AuthController : ControllerBase
             request.Email,
             request.Password,
             request.FirstName,
-            request.LastName);
+            request.LastName, request.SchoolId, request.StandaloneTeacherId);
 
         if (!success)
             return BadRequest(new RegisterResponseDto { Success = false, Message = message });

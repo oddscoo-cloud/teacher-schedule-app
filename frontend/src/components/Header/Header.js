@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { switchWorkspace as switchWorkspaceRequest } from "../../api";
 import "./HeaderStyles/HeaderStyle.css";
@@ -6,13 +6,14 @@ import { useI18n } from "../../i18n";
 
 function Header() {
   const { t } = useI18n();
+  const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const role = localStorage.getItem("role")?.toLowerCase();
   const isLoggedIn = Boolean(localStorage.getItem("token"));
   const isAdmin = role === "admin" || role === "schooladmin";
-  const canManageSchedule = role === "admin" || role === "teacher";
-  const homePath = isLoggedIn ? "/dashboard" : "/";
+  const canManageSchedule = isAdmin || role === "teacher";
+  const homePath = role === "student" ? "/homework" : "/dashboard";
   const basePath = isAdmin ? "/admin/school/students" : "/teacher/students";
   const workspaces = JSON.parse(localStorage.getItem("workspaces") || "[]");
   const activeWorkspaceId = localStorage.getItem("activeWorkspaceId");
@@ -51,7 +52,11 @@ function Header() {
         </Link>
 
         {isLoggedIn ? (
-          <nav className="app-navigation" aria-label={t("mainNavigation")}>
+          <>
+          <button type="button" className="app-menu-toggle" aria-label={t("mainNavigation")}
+            aria-expanded={menuOpen} aria-controls="main-navigation" onClick={() => setMenuOpen(!menuOpen)}>☰</button>
+          <nav id="main-navigation" className={`app-navigation${menuOpen ? " open" : ""}`}
+            onClick={() => setMenuOpen(false)} aria-label={t("mainNavigation")}>
             {canManageSchedule && (
               <NavLink
                 to="/dashboard"
@@ -69,12 +74,12 @@ function Header() {
                 {t("calendar")}
               </NavLink>
             )}
-            <NavLink
+            {canManageSchedule && <NavLink
               to={basePath}
               className={({ isActive }) => `app-nav-link${isActive ? " active" : ""}`}
             >
               {t("students")}
-            </NavLink>
+            </NavLink>}
             <NavLink
               to="/homework"
               className={({ isActive }) => `app-nav-link${isActive ? " active" : ""}`}
@@ -90,6 +95,7 @@ function Header() {
               </NavLink>
             )}
           </nav>
+          </>
         ) : location.pathname !== "/login" ? (
           <Link className="app-header-action" to="/login">
             {t("login")}

@@ -57,6 +57,7 @@ const LoginForm = ({ onLogin }) => {
       const destination = {
         admin: "/dashboard",
         teacher: "/dashboard",
+        student: "/homework",
         schooladmin: "/dashboard",
       }[normalizedRole];
       if (!destination) {

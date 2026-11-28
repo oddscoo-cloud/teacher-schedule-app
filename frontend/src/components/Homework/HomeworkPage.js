@@ -11,11 +11,10 @@ import {
 import "./HomeworkPage.css";
 import { useI18n } from "../../i18n";
 
-const role = localStorage.getItem("role")?.toLowerCase();
-const isTeacher = role === "teacher";
-const canReview = isTeacher || ["admin", "schooladmin"].includes(role);
-
 function HomeworkPage() {
+  const role = localStorage.getItem("role")?.toLowerCase();
+  const isTeacher = role === "teacher";
+  const canReview = isTeacher || ["admin", "schooladmin"].includes(role);
   const { t, locale } = useI18n();
   const [homeworks, setHomeworks] = useState([]);
   const [students, setStudents] = useState([]);
@@ -52,7 +51,7 @@ function HomeworkPage() {
     } finally {
       setLoading(false);
     }
-  }, [studentFilter, courseFilter]);
+  }, [studentFilter, courseFilter, canReview]);
 
   useEffect(() => {
     loadData();
@@ -252,7 +251,7 @@ function HomeworkPage() {
                   </div>
                 ))}
 
-                {!isTeacher && canResubmit && (
+                {role === "student" && canResubmit && (
                   <SubmissionForm
                     homeworkId={homework.id}
                     disabled={busy}

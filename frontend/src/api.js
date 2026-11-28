@@ -147,6 +147,9 @@ export const updateLessonStatus = (id, status, reason) =>
 export const rescheduleLesson = (id, scheduledAt, reason) =>
   request(`/lessons/${id}/reschedule`, jsonRequest("POST", { scheduledAt, reason }));
 
-export const fetchDashboard = () => request("/dashboard/today");
+export const fetchDashboard = () => {
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  return request(`/dashboard/today?timeZone=${encodeURIComponent(zone)}`);
+};
 
 export default API_BASE_URL;

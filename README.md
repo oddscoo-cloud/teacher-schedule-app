@@ -5,7 +5,7 @@ MVP-платформа для расписания и работы препод�
 
 ## Быстрый запуск через Docker Compose
 
-Требуются Docker Desktop и запущенный Linux контейнерный engine.
+Требуется Docker Engine для Linux-контейнеров и Compose v2. Подходит также Docker Desktop.
 
 ```powershell
 Copy-Item .env.example .env
@@ -53,6 +53,23 @@ Standalone-преподаватель самостоятельно регист�
 преподавателем; школьный ученик подтверждается администратором и назначается
 преподавателю.
 
+Администратор вызывает `POST /api/SchoolAdmin/invite-teacher` с email. Для нового преподавателя ответ содержит одноразовый `invitationCode`. Администратор передаёт его преподавателю лично. Для активации преподаватель отправляет `email`, `invitationCode`, `password`, `firstName` и `lastName` в `POST /api/auth/accept-teacher-invitation`. Для действующего преподавателя приглашение добавляет школьное пространство к его учётной записи.
+
+Ученик регистрируется через `POST /api/auth/register/student` с email, паролем, именем, фамилией, `userType: "student"` и идентификатором получателя заявки (`schoolId` или `standaloneTeacherId`). Получатель видит заявку в `GET /api/students?status=pending`. Для школьной заявки используется `POST /api/SchoolAdmin/confirm-student` с `studentId` и `teacherId`, для личной — `POST /api/teacher/confirm-student` с `studentId`.
+
+## Проверка задачи 7
+
+Из корня отдельной тестовой копии с заполненным `.env` и работающим стеком выполните команды ниже. Используются Bash, Python 3 и Node.js 22+. Скрипты создают тестовые учётные записи, задания и две отдельные БД. Проверка сохранности входит под учётной записью ученика после пересоздания сервисов и сверяет оценку и контрольную сумму PNG.
+
+```bash
+bash verification/migrations.sh
+export MVP_FIXTURE_FILE="$(mktemp)"
+node --env-file=.env verification/scenarios.mjs
+docker compose up -d --force-recreate --wait
+curl --retry 30 --retry-delay 2 --retry-connrefused -fsS http://localhost:5101/api/bootstrap/status
+node --env-file=.env verification/persistence.mjs
+```
+
 ## Роли и данные
 
 - Администратор школы управляет школой, студентами, курсами и назначениями.
@@ -78,7 +95,9 @@ Standalone-преподаватель самостоятельно регист�
 Время экземпляров и серии хранится в UTC-связанных или явных UTC-моментных
 полях согласно модели EF Core. Серия задаётся IANA/системной зоной, например
 `Europe/Kyiv`. Повторения материализуются ограниченно и поддерживают редактирование
-одного экземпляра или будущих экземпляров серии.
+одного экземпляра или будущих экземпляров серии. В MVP еженедельное расписание задаётся серией.
+Дашборд и календарь используют часовой пояс браузера. Для прямого запроса
+`GET /api/dashboard/today` зону задаёт параметр `timeZone` (по умолчанию UTC).
 
 ## Файлы домашних заданий
 
@@ -107,7 +126,7 @@ Standalone-преподаватель самостоятельно регист�
 - Push и Telegram-уведомления не реализованы.
 - Двусторонние комментарии и статусы зачёт/незачёт в заданиях не реализованы.
 - Legacy-слоты без даты и часового пояса не импортируются автоматически.
-- Реальная проверка Docker/SQL Server требует запущенный Docker Desktop.
+
 
 ## Troubleshooting
 

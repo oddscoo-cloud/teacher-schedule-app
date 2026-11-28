@@ -33,7 +33,7 @@ services:
       db:
         condition: service_healthy
     volumes:
-      - homework_files:/app/App_Data/homework
+      - homework_files:${FILE_STORAGE_PATH:-/app/App_Data/homework}
     ports:
       - "5101:8080"
 

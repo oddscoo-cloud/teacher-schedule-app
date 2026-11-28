@@ -49,7 +49,7 @@ public class AuthService : IAuthService
         return new LoginResult { Success = true, User = user };
     }
 
-    public async Task<(bool success, string message)> RegisterStudentAsync(string email, string password, string firstName, string lastName)
+    public async Task<(bool success, string message)> RegisterStudentAsync(string email, string password, string firstName, string lastName, int? schoolId = null, int? teacherId = null)
     {
         email = email?.Trim().ToLowerInvariant() ?? string.Empty;
         firstName = firstName?.Trim() ?? string.Empty;
@@ -66,6 +66,15 @@ public class AuthService : IAuthService
         if (string.IsNullOrWhiteSpace(password) || password.Length < 6)
             return (false, "Password must be at least 6 characters");
 
+        if (schoolId.HasValue && (teacherId.HasValue || await _schoolRepository.GetByIdAsync(schoolId.Value) == null))
+            return (false, "Invalid school selection");
+        if (teacherId.HasValue)
+        {
+            var teacher = await _teacherRepository.GetByIdAsync(teacherId.Value);
+            if (teacher == null || teacher.SchoolId.HasValue)
+                return (false, "Invalid standalone teacher selection");
+        }
+
         var user = new UserEntity
         {
             Email = email,
@@ -78,6 +87,8 @@ public class AuthService : IAuthService
 
         var student = new StudentEntity
         {
+            SchoolId = schoolId,
+            StandaloneTeacherId = teacherId,
             UserId = user.Id,
             FirstName = firstName,
             LastName = lastName,
