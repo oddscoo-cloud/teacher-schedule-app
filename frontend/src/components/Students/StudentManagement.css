@@ -69,12 +69,7 @@
 }
 
 .student-primary-button,
-.student-form-actions button,
-.student-note-form button,
-.student-contact-fields button,
-.student-contacts-form > button,
-.student-management > button,
-.student-management li button {
+.student-management button {
   display: inline-flex;
   min-height: 40px;
   align-items: center;
@@ -92,16 +87,12 @@
 }
 
 .student-primary-button:hover,
-.student-form-actions button:hover,
-.student-note-form button:hover,
-.student-contacts-form > button:hover,
-.student-management > button:hover,
-.student-management li button:hover {
+.student-management button:enabled:hover {
   border-color: var(--color-rust);
   background: var(--color-action-bg);
 }
 
-.student-form-actions button:disabled {
+.student-management button:disabled {
   cursor: wait;
   opacity: 0.65;
 }
@@ -112,7 +103,7 @@
   color: var(--color-muted);
 }
 
-.student-management button[type="button"]:hover {
+.student-management button[type="button"]:enabled:hover {
   border-color: var(--color-khaki);
   background: var(--color-paper);
   color: var(--color-ink);
@@ -402,7 +393,22 @@
 }
 
 .finance-form button {
-  min-height: 40px;
+  min-height: 42px;
+  padding-block: 7px;
+}
+
+.finance-payment summary {
+  width: fit-content;
+  margin-top: 10px;
+  padding-block: 4px;
+  color: var(--color-rust);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.finance-payment summary:focus-visible {
+  outline: 3px solid var(--color-rust);
+  outline-offset: 2px;
 }
 
 .finance-payment {
