@@ -1,14 +1,13 @@
-FROM node:20-alpine
+FROM node:22-alpine AS build
 WORKDIR /app
-
 COPY package.json package-lock.json ./
 RUN npm ci
-
-COPY . ./
-
-ARG REACT_APP_API_URL=http://localhost:5101/api
+COPY . .
+ARG REACT_APP_API_URL=/api
 ENV REACT_APP_API_URL=$REACT_APP_API_URL
-ENV HOST=0.0.0.0
+RUN npm run build
 
-EXPOSE 3000
-CMD ["npm", "start"]
+FROM nginx:stable-alpine
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/build /usr/share/nginx/html
+EXPOSE 80

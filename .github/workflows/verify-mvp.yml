@@ -1,4 +1,4 @@
-name: Verify MVP on SQL Server
+name: Verify MVP on PostgreSQL
 on:
   pull_request:
   workflow_dispatch:
@@ -17,7 +17,7 @@ jobs:
         run: |
           umask 077
           {
-            echo "MSSQL_SA_PASSWORD=Aa1_$(openssl rand -hex 24)"
+            echo "POSTGRES_PASSWORD=Aa1_$(openssl rand -hex 24)"
             echo "JWT_SIGNING_KEY=$(openssl rand -hex 48)"
             echo "BOOTSTRAP_SECRET=$(openssl rand -hex 24)"
           } > .env

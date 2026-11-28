@@ -31,12 +31,12 @@ public class StudentService : IStudentService
         var query = _workspaceAccess.VisibleStudents(access);
         if (!string.IsNullOrWhiteSpace(search))
         {
-            var term = search.Trim();
+            var term = search.Trim().ToLowerInvariant();
             query = query.Where(student =>
-                student.FirstName.Contains(term) ||
-                student.LastName.Contains(term) ||
-                (student.Patronymic != null && student.Patronymic.Contains(term)) ||
-                (student.Email != null && student.Email.Contains(term)));
+                student.FirstName.ToLower().Contains(term) ||
+                student.LastName.ToLower().Contains(term) ||
+                (student.Patronymic != null && student.Patronymic.ToLower().Contains(term)) ||
+                (student.Email != null && student.Email.ToLower().Contains(term)));
         }
 
         if (courseId.HasValue)

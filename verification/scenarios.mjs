@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID, createHash } from "node:crypto";
 
 // Run against a disposable local Compose project with its .env loaded.
-const base = "http://localhost:5101/api";
+const base = (process.env.MVP_ORIGIN || "http://localhost:3000") + "/api";
 const secret = process.env.BOOTSTRAP_SECRET;
 assert.ok(secret, "Load the disposable project's BOOTSTRAP_SECRET");
 const password = createHash("sha256").update("verification:" + secret).digest("hex");

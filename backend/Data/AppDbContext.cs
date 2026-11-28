@@ -44,6 +44,7 @@ namespace backend.Data
         {
             base.OnModelCreating(modelBuilder);
 
+            modelBuilder.HasPostgresExtension("citext");
             // Configure new Clean Architecture entities
             ConfigureUserEntity(modelBuilder);
             ConfigureSchoolEntity(modelBuilder);
@@ -64,7 +65,7 @@ namespace backend.Data
             modelBuilder.Entity<UserEntity>(entity =>
             {
                 entity.HasKey(e => e.Id);
-                entity.Property(e => e.Email).IsRequired().HasMaxLength(255);
+                entity.Property(e => e.Email).IsRequired().HasColumnType("citext").HasMaxLength(255);
                 entity.Property(e => e.PasswordHash).IsRequired();
                 entity.Property(e => e.Role).IsRequired();
                 entity.Property(e => e.Status).IsRequired();
@@ -161,6 +162,7 @@ namespace backend.Data
                     .WithOne(sa => sa.Student)
                     .HasForeignKey(sa => sa.StudentId)
                     .OnDelete(DeleteBehavior.Cascade);
+                entity.Property(e => e.DateOfBirth).HasColumnType("date");
                 entity.HasIndex(e => e.Email);
                 entity.HasIndex(e => e.SchoolId);
             });
@@ -381,6 +383,8 @@ namespace backend.Data
         {
             modelBuilder.Entity<LessonSeriesEntity>(entity =>
             {
+                entity.Property(e => e.StartDate).HasColumnType("date");
+                entity.Property(e => e.EndDate).HasColumnType("date");
                 entity.HasKey(item => item.Id);
                 entity.Property(item => item.Title).IsRequired().HasMaxLength(255);
                 entity.Property(item => item.Description).HasMaxLength(4000);
@@ -412,7 +416,7 @@ namespace backend.Data
                 entity.HasIndex(item => new { item.TeacherId, item.StudentId, item.ScheduledAtUtc });
                 entity.HasIndex(item => new { item.SeriesId, item.Status });
                 entity.HasIndex(item => new { item.SeriesId, item.SeriesInstanceIndex })
-                    .IsUnique().HasFilter("[SeriesId] IS NOT NULL AND [SeriesInstanceIndex] IS NOT NULL");
+                    .IsUnique().HasFilter("\"SeriesId\" IS NOT NULL AND \"SeriesInstanceIndex\" IS NOT NULL");
             });
 
             modelBuilder.Entity<LessonRescheduleEntity>(entity =>

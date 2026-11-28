@@ -4,7 +4,7 @@ import {readFile} from "node:fs/promises";
 
 const fixture = JSON.parse(await readFile(process.env.MVP_FIXTURE_FILE, "utf8"));
 const password = createHash("sha256").update("verification:" + process.env.BOOTSTRAP_SECRET).digest("hex");
-const origin = "http://localhost:5101";
+const origin = process.env.MVP_ORIGIN || "http://localhost:3000";
 const login = await fetch(origin + "/api/auth/login", {method: "POST", headers: {"Content-Type":"application/json"},
   body: JSON.stringify({email:fixture.pupilEmail, password})});
 assert.equal(login.status, 200);

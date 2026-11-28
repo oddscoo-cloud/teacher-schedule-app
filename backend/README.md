@@ -9,7 +9,7 @@ ASP.NET Core API приложения Teacher Schedule App.
 
 | Настройка | Переменная | Назначение |
 |---|---|---|
-| `ConnectionStrings:DefaultConnection` | `ConnectionStrings__DefaultConnection` | SQL Server |
+| `ConnectionStrings:DefaultConnection` | `ConnectionStrings__DefaultConnection` | PostgreSQL |
 | `Jwt:SecretKey` | `Jwt__SecretKey` | Подпись JWT |
 | `Jwt:Issuer` | `Jwt__Issuer` | Issuer JWT |
 | `Jwt:Audience` | `Jwt__Audience` | Audience JWT |
@@ -36,7 +36,7 @@ dotnet ef migrations script --idempotent
 ```
 
 Реальное применение миграции к отдельной тестовой БД выполняется только после
-создания backup и запуска доступного SQL Server.
+создания backup и запуска доступного PostgreSQL.
 
 ## Основные API-группы
 

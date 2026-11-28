@@ -1,38 +1,28 @@
 #!/usr/bin/env bash
-# Run from the repository root in a disposable Compose project.
-set -eu -o pipefail
-suffix=$(date +%s)_$RANDOM
-clean="MvpClean_$suffix"
-existing="MvpUpgrade_$suffix"
-sql() {
-  docker compose exec -T db sh -c 'export SQLCMDPASSWORD="$MSSQL_SA_PASSWORD"; exec /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -I -b "$@"' sqlcmd "$@"
+# Uses a fresh database in the disposable Compose project.
+set -euo pipefail
+database="verify_$(date +%s)_$RANDOM"
+pg() {
+  docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U teacher_schedule "$@"
 }
-script=backend/Migrations/AddLessonSystem.idempotent.sql
-sql -Q "CREATE DATABASE [$clean]"
-sql -Q "CREATE DATABASE [$existing]"
-sql -d "$clean" < "$script"
-# Apply the actual first seven migrations, then populate the previous schema.
-python3 - "$script" <<'PY' | sql -d "$existing"
-import pathlib, sys
-sql = pathlib.Path(sys.argv[1]).read_text()
-marker = sql.index("20261118160954_AddStudentManagement")
-print(sql[:sql.rindex("BEGIN TRANSACTION;", 0, marker)])
-PY
-sql -d "$existing" <<'SQL'
-INSERT INTO Schools(Name, CreatedAt) VALUES ('Upgrade fixture', SYSUTCDATETIME());
-INSERT INTO UserEntities(Email,PasswordHash,Role,Status,CreatedAt) VALUES ('fixture@example.test','fixture',2,1,SYSUTCDATETIME());
-INSERT INTO StudentEntities(UserId,SchoolId,FirstName,LastName,Status,CreatedAt)
-SELECT u.Id,s.Id,'Test','Student',1,SYSUTCDATETIME() FROM UserEntities u CROSS JOIN Schools s;
-UPDATE Users SET Login='custom-legacy-user' WHERE Id=2;
-INSERT INTO Lessons([Day],[Start],[End],LessonName,TeacherId) VALUES ('Monday','12:00','13:00','Keep legacy lesson',2);
+pg -d postgres -c "CREATE DATABASE $database"
+migrate() {
+  docker compose run --rm --no-deps \
+    -e "ConnectionStrings__DefaultConnection=Host=db;Database=$database;Username=teacher_schedule" \
+    backend --migrate-only
+}
+migrate
+pg -d "$database" <<'SQL'
+INSERT INTO "Schools" ("Name","CreatedAt") VALUES ('Migration fixture',CURRENT_TIMESTAMP);
 SQL
-sql -d "$existing" < "$script"
-sql -d "$existing" < "$script"
-for db in "$existing" "$clean"; do
-  sql -d "$db" -Q "IF (SELECT COUNT(*) FROM __EFMigrationsHistory) <> 12 OR OBJECT_ID('LessonEvents') IS NULL THROW 51000, 'Missing migrations', 1;"
-done
-sql -d "$existing" <<'SQL'
-IF NOT EXISTS (SELECT 1 FROM StudentEntities st JOIN UserEntities u ON u.Id=st.UserId JOIN Schools s ON s.Id=st.SchoolId WHERE st.Email=u.Email AND st.Email='fixture@example.test' AND s.Name='Upgrade fixture') THROW 51000, 'Lost student relationship or email backfill', 1;
-IF NOT EXISTS (SELECT 1 FROM Users WHERE Id=2 AND Login='custom-legacy-user') THROW 51000, 'Lost changed legacy account', 1;
-IF NOT EXISTS (SELECT 1 FROM Lessons l JOIN Teachers t ON t.Id=l.TeacherId WHERE l.LessonName='Keep legacy lesson') THROW 51000, 'Lost legacy lesson', 1;
+migrate
+pg -d "$database" <<'SQL'
+DO $$
+BEGIN
+  IF (SELECT count(*) FROM "Schools" WHERE "Name"='Migration fixture') <> 1
+    OR NOT EXISTS (SELECT FROM "__EFMigrationsHistory" WHERE "MigrationId" LIKE '%_InitialPostgres')
+    OR to_regclass('"LessonEvents"') IS NULL THEN
+    RAISE EXCEPTION 'Migration verification failed';
+  END IF;
+END $$;
 SQL

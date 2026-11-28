@@ -80,8 +80,12 @@ builder.Services.AddCors(options =>
 
 // Database
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection")));
+{
+    var connection = new Npgsql.NpgsqlConnectionStringBuilder(builder.Configuration.GetConnectionString("DefaultConnection"));
+    if (builder.Configuration["POSTGRES_PASSWORD"] is { Length: > 0 } password)
+        connection.Password = password;
+    options.UseNpgsql(connection.ConnectionString);
+});
 
 // Dependency Injection - Repositories
 builder.Services.AddScoped<IUserRepository, UserRepository>();
@@ -136,6 +140,7 @@ await using (var scope = app.Services.CreateAsyncScope())
         await db.Database.MigrateAsync();
 }
 
-app.Run();
+if (!args.Contains("--migrate-only"))
+    app.Run();
 
 public partial class Program { }
