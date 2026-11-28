@@ -2,14 +2,21 @@
 <html lang="ru">
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" href="./file_00000000d37871f69da6f4f9e9b0d13a.png" />
+    <link rel="icon" href="%PUBLIC_URL%/file_00000000d37871f69da6f4f9e9b0d13a.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f7f6f2" />
+    <meta name="theme-color" content="#faf9f6" />
     <meta
       name="description"
       content="Расписание, ученики и заметки в одном рабочем пространстве учителя."
     />
-    <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
+    <script>
+      (function () {
+        var theme = localStorage.getItem("teacher-schedule-theme");
+        if (theme !== "light" && theme !== "dark") theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = theme;
+
+      })();
+    </script>
     <!--
       manifest.json provides metadata used when your web app is installed on a
       user's mobile device or desktop. See https://developers.google.com/web/fundamentals/web-app-manifest/

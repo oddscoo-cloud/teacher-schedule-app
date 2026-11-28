@@ -22,9 +22,9 @@
 }
 
 .student-danger-button {
-  border-color: #b44a3a !important;
-  background: white !important;
-  color: #b44a3a !important;
+  border-color: var(--color-danger) !important;
+  background: var(--color-surface) !important;
+  color: var(--color-danger) !important;
 }
 
 .student-management h1 {
@@ -82,7 +82,7 @@
   padding: 0 16px;
   border: 1px solid var(--color-action-bg);
   border-radius: 8px;
-  background: var(--color-action-bg);
+  background: var(--gold-finish);
   color: var(--color-action-text);
   font-size: 14px;
   font-weight: 650;
@@ -98,7 +98,7 @@
 .student-management > button:hover,
 .student-management li button:hover {
   border-color: var(--color-rust);
-  background: var(--color-rust);
+  background: var(--color-action-bg);
 }
 
 .student-form-actions button:disabled {
@@ -374,7 +374,7 @@
   padding: 16px;
   border: 1px solid var(--color-line);
   border-radius: 9px;
-  background: #fcfbf8;
+  background: var(--color-subtle-surface);
 }
 
 .finance-form h3,
@@ -395,9 +395,9 @@
   min-width: 0;
   min-height: 40px;
   padding: 8px 10px;
-  border: 1px solid #dcd9d0;
+  border: 1px solid var(--color-input-border);
   border-radius: 7px;
-  background: white;
+  background: var(--color-surface);
   color: var(--color-ink);
 }
 
@@ -410,7 +410,7 @@
   padding: 15px;
   border: 1px solid var(--color-line);
   border-radius: 9px;
-  background: #fcfbf8;
+  background: var(--color-subtle-surface);
 }
 
 .finance-payment p {
@@ -521,4 +521,12 @@
   .student-table td {
     padding: 12px;
   }
+}
+
+.student-card-actions, .student-form-actions { flex-wrap: wrap; }
+.student-details dd, .finance-summary dd { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 440px) {
+  .student-details { grid-template-columns: minmax(0,1fr); gap: 3px; }
+  .student-details dd { margin-bottom: 8px; }
+  .student-filters > *, .student-contact-fields > * { min-width: 0; }
 }

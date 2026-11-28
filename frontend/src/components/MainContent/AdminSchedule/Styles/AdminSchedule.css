@@ -87,7 +87,7 @@
   padding: 0 15px;
   border: 1px solid var(--color-action-bg);
   border-radius: 8px;
-  background: var(--color-action-bg);
+  background: var(--gold-finish);
   color: var(--color-action-text);
   font-size: 13px;
   font-weight: 650;
@@ -97,7 +97,7 @@
 .toggle-form-button:hover,
 .lesson-form button:hover {
   border-color: var(--color-rust);
-  background: var(--color-rust);
+  background: var(--color-action-bg);
 }
 
 .admin-container .week-grid {

@@ -9,6 +9,7 @@ export const SUPPORTED_LANGUAGES = [
 ];
 
 const ru = {
+  darkTheme:"Тёмная тема",lightTheme:"Светлая тема",
   home:"Главная",homework:"Домашние задания",login:"Войти",logout:"Выйти",workspace:"Пространство",
   personalWorkspace:"Личное пространство",schoolWorkspace:"Школа {{id}}",today:"Сегодня",calendar:"Календарь",
   students:"Ученики",courses:"Курсы",mainNavigation:"Основная навигация",
@@ -103,6 +104,7 @@ const ru = {
 };
 
 const en = {...ru,
+  darkTheme:"Dark theme",lightTheme:"Light theme",
   home:"Home",homework:"Homework",login:"Log in",logout:"Log out",workspace:"Workspace",personalWorkspace:"Personal workspace",
   schoolWorkspace:"School {{id}}",today:"Today",calendar:"Calendar",students:"Students",courses:"Courses",mainNavigation:"Main navigation",
   language:"Language",registration:"Create account",welcome:"Welcome back",schoolWorkspaceTitle:"School workspace",
@@ -173,6 +175,7 @@ const en = {...ru,
 };
 
 const uk = {...ru,
+  darkTheme:"Темна тема",lightTheme:"Світла тема",
   home:"Головна",homework:"Домашні завдання",login:"Увійти",logout:"Вийти",workspace:"Простір",personalWorkspace:"Особистий простір",
   schoolWorkspace:"Школа {{id}}",today:"Сьогодні",calendar:"Календар",students:"Учні",courses:"Курси",language:"Мова",
   register:"Зареєструватися",registerSuccess:"Обліковий запис викладача створено.",welcome:"З поверненням",
@@ -246,6 +249,7 @@ const uk = {...ru,
 };
 
 const pl = {...ru,
+  darkTheme:"Ciemny motyw",lightTheme:"Jasny motyw",
   home:"Strona główna",homework:"Prace domowe",login:"Zaloguj się",logout:"Wyloguj",workspace:"Obszar roboczy",
   personalWorkspace:"Obszar osobisty",schoolWorkspace:"Szkoła {{id}}",today:"Dzisiaj",calendar:"Kalendarz",
   students:"Uczniowie",courses:"Kursy",language:"Język",register:"Zarejestruj się",welcome:"Witaj ponownie",
@@ -319,6 +323,7 @@ const pl = {...ru,
 };
 
 const de = {...ru,
+  darkTheme:"Dunkles Design",lightTheme:"Helles Design",
   home:"Startseite",homework:"Hausaufgaben",login:"Anmelden",logout:"Abmelden",workspace:"Arbeitsbereich",
   personalWorkspace:"Persönlicher Arbeitsbereich",schoolWorkspace:"Schule {{id}}",today:"Heute",calendar:"Kalender",
   students:"Schüler",courses:"Kurse",language:"Sprache",register:"Registrieren",welcome:"Willkommen zurück",

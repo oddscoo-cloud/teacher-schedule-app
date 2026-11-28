@@ -68,7 +68,7 @@
   margin-top: 12px;
   border: 1px solid var(--color-action-bg);
   border-radius: 8px;
-  background: var(--color-action-bg);
+  background: var(--gold-finish);
   color: var(--color-action-text);
   font-weight: 650;
   cursor: pointer;
@@ -77,7 +77,7 @@
 
 .login-button:hover {
   border-color: var(--color-rust);
-  background: var(--color-rust);
+  background: var(--color-action-bg);
 }
 
 .login-button:disabled {
@@ -98,10 +98,10 @@
 .login-success {
   margin: 9px 0 0;
   padding: 11px 12px;
-  border: 1px solid #c7dfcc;
+  border: 1px solid var(--color-positive-surface);
   border-radius: 7px;
-  background: #f4fbf5;
-  color: #28643a;
+  background: var(--color-positive-surface);
+  color: var(--color-positive-text);
   font-size: 13px;
 }
 
